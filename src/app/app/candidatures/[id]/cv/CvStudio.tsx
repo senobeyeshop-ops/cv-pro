@@ -193,6 +193,8 @@ export function CvStudio({
           className="cv-preview-clip"
           style={{
             height: sheetH * scale,
+            width: A4_W * scale,
+            margin: "0 auto",
             overflow: "hidden",
             position: "relative",
           }}
