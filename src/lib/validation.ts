@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { SEARCH_COUNTRY_CODES } from "@/lib/countries";
 
 /** Règle sécurité 9 : chaque saisie est revalidée côté serveur, même si le formulaire l'a déjà fait. */
 export const email = z.string().trim().toLowerCase().email().max(254);
@@ -28,3 +29,7 @@ export const applicationStatusSchema = z.object({
 export const checkoutSchema = z.object({ interval: z.enum(["month", "year"]) });
 export const deleteAccountSchema = z.object({ confirm: z.literal("SUPPRIMER") });
 export const uuidParam = z.string().uuid();
+export const searchPrefsSchema = z.object({
+  country: z.enum(SEARCH_COUNTRY_CODES),
+  targetTitle: z.string().trim().max(120).optional().default(""),
+});

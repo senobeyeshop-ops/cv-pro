@@ -1,6 +1,6 @@
 import type { Config } from "@netlify/functions";
 
-/** Chaque jour à 05:17 UTC : synchro des offres + nettoyage (dates en UTC, affichées dans le fuseau de l'utilisateur). */
+/** Toutes les 3 heures (à hh:17 UTC) : synchro des offres (Sénégal, Côte d'Ivoire, Mali, Adzuna) ; nettoyage une fois par jour. */
 const handler = async () => {
   const site = process.env.URL;
   const secret = process.env.CRON_SECRET;
@@ -14,4 +14,4 @@ const handler = async () => {
 };
 
 export default handler;
-export const config: Config = { schedule: "17 5 * * *" };
+export const config: Config = { schedule: "17 */3 * * *" };

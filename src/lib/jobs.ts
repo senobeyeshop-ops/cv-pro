@@ -3,6 +3,7 @@ import { supabaseAdmin } from "@/lib/supabase/server";
 import { extractCvText } from "@/lib/cv-file";
 import { completeJson, assertAiBudget } from "@/lib/ai";
 import { fetchAdzuna, type RawOffer } from "@/lib/offers/adzuna";
+import { fetchUemoaSource, SOURCE_COUNTRY, UEMOA_SOURCES, type UemoaSource } from "@/lib/offers/uemoa";
 import { keywords, scoreOffer } from "@/lib/matching";
 import { sendEmail, type EmailTemplate } from "@/lib/email";
 import { log } from "@/lib/log";
@@ -26,6 +27,30 @@ export async function enqueue(kind: JobKind, payload: Record<string, string> = {
 }
 
 const today = () => new Date().toISOString().slice(0, 10);
+/** Créneau de 3 h (UTC) : les offres sont synchronisées 8 fois par jour, comme le Radar de LIGGÉEY. */
+const slot = () => `${today()}-${Math.floor(new Date().getUTCHours() / 3)}`;
+
+async function upsertOffers(offers: RawOffer[]) {
+  const db = supabaseAdmin();
+  // Perf 8 : un seul upsert par lot de 500 (pas une requête par offre)
+  for (let i = 0; i < offers.length; i += 500) {
+    const { error } = await db.from("job_offers").upsert(offers.slice(i, i + 500) as never, { onConflict: "source,external_id" });
+    if (error) throw error;
+  }
+}
+
+/** Relance l'affinité des utilisateurs qui ont un CV prêt (optionnellement : seulement ceux qui ciblent ce pays). */
+async function rematch(country: string | null, key: string) {
+  const db = supabaseAdmin();
+  const { data: users } = await db.from("cvs").select("user_id").eq("status", "ready").limit(5000).returns<{ user_id: string }[]>();
+  let ids = [...new Set((users ?? []).map((u) => u.user_id))];
+  if (country && ids.length) {
+    const { data: prof } = await db.from("profiles").select("id").eq("country", country).in("id", ids).returns<{ id: string }[]>();
+    ids = (prof ?? []).map((p) => p.id);
+  }
+  await Promise.all(ids.map((userId) => enqueue("match_offers", { userId }, { dedupeKey: `match:${userId}:${key}` })));
+  return ids.length;
+}
 
 type CvSummary = { titles: string[]; skills: string[]; years: number };
 
@@ -64,8 +89,31 @@ const handlers: Record<JobKind, (p: Record<string, string>) => Promise<void>> = 
     ]);
   },
 
-  async sync_offers() {
+  async sync_offers({ source }) {
     const db = supabaseAdmin();
+    // Une source africaine précise (job lancé par l'orchestrateur ci-dessous)
+    if (source) {
+      if (!(UEMOA_SOURCES as readonly string[]).includes(source)) return;
+      const src = source as UemoaSource;
+      const { data: existing } = await db
+        .from("job_offers")
+        .select("external_id")
+        .eq("source", src)
+        .gte("fetched_at", new Date(Date.now() - 60 * 864e5).toISOString())
+        .limit(5000)
+        .returns<{ external_id: string }[]>();
+      const offers = await fetchUemoaSource(src, new Set((existing ?? []).map((e) => e.external_id)));
+      await upsertOffers(offers);
+      const users = await rematch(SOURCE_COUNTRY[src], `${slot()}:${src}`);
+      log.info("sync_offers.source", { source: src, offers: offers.length, users });
+      return;
+    }
+
+    // Orchestrateur : une tâche par site africain (si l'un est en panne, les autres passent quand même)
+    await Promise.all(
+      UEMOA_SOURCES.map((s) => enqueue("sync_offers", { source: s }, { dedupeKey: `sync:${slot()}:${s}` })),
+    );
+
     const { data: targets } = await db
       .from("profiles")
       .select("country,target_title")
@@ -80,15 +128,11 @@ const handlers: Record<JobKind, (p: Record<string, string>) => Promise<void>> = 
       const batch = await Promise.allSettled(unique.slice(i, i + 5).map((t) => fetchAdzuna(t.country, t.target_title)));
       batch.forEach((r) => (r.status === "fulfilled" ? all.push(...r.value) : log.warn("sync_offers.source", r.reason)));
     }
-    // Perf 8 : un seul upsert pour tout le lot (pas une requête par offre)
-    for (let i = 0; i < all.length; i += 500) {
-      const { error } = await db.from("job_offers").upsert(all.slice(i, i + 500) as never, { onConflict: "source,external_id" });
-      if (error) throw error;
+    if (all.length) {
+      await upsertOffers(all);
+      const users = await rematch(null, `${slot()}:adzuna`);
+      log.info("sync_offers.adzuna", { offers: all.length, users });
     }
-    const { data: users } = await db.from("cvs").select("user_id").eq("status", "ready").limit(5000).returns<{ user_id: string }[]>();
-    const ids = [...new Set((users ?? []).map((u) => u.user_id))];
-    await Promise.all(ids.map((userId) => enqueue("match_offers", { userId }, { dedupeKey: `match:${userId}:${today()}` })));
-    log.info("sync_offers.done", { offers: all.length, users: ids.length });
   },
 
   async match_offers({ userId }) {
@@ -167,7 +211,7 @@ export async function runJobs(limit = 10) {
 export async function scheduleRecurring() {
   const d = today();
   await Promise.all([
-    enqueue("sync_offers", {}, { dedupeKey: `sync:${d}` }),
+    enqueue("sync_offers", {}, { dedupeKey: `sync:${slot()}` }),
     enqueue("cleanup", {}, { dedupeKey: `cleanup:${d}` }),
   ]);
 }

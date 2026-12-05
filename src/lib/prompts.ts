@@ -11,6 +11,9 @@ const COUNTRY_RULES: Record<string, string> = {
   CA: "Canada : pas de photo, 2 pages, aucune information personnelle sensible.",
   US: "États-Unis : résumé d'1 page, pas de photo, aucune information personnelle.",
   SN: "Sénégal : 1 à 2 pages, photo courante, langue française.",
+  CI: "Côte d'Ivoire : 1 à 2 pages, photo courante, langue française.",
+  ML: "Mali : 1 à 2 pages, photo courante, langue française.",
+  BE: "Belgique : 1 à 2 pages, photo facultative, langue de l'annonce.",
 };
 
 const SAFETY =
