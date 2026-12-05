@@ -28,7 +28,7 @@ const cvBlock = (cv: string) => `<cv>\n${cv.slice(0, 12000)}\n</cv>`;
 export function promptFor(kind: "cv" | "lettre" | "entretien", offer: Offer, cvText: string) {
   const rules = COUNTRY_RULES[offer.country] ?? "";
   const system = {
-    cv: `Tu adaptes un CV à une annonce précise, en français, au format Markdown. Reprends les mots-clés de l'annonce quand le CV les justifie, structure lisible par les logiciels de tri (ATS). Règles du pays : ${rules} ${SAFETY}`,
+    cv: `Tu adaptes un CV à une annonce précise, en français, au format Markdown. Reprends les mots-clés de l'annonce quand le CV les justifie, structure lisible par les logiciels de tri (ATS). Règles du pays : ${rules} N'insère jamais d'image, de lien d'image ni de chemin de fichier : si une photo est d'usage, rappelle seulement en une ligne en italique, en fin de CV, que le candidat peut l'ajouter. N'invente aucune coordonnée absente du CV. ${SAFETY}`,
     lettre: `Tu écris une lettre de motivation courte (250 mots max), en français, pour cette annonce précise, en t'appuyant sur 2 ou 3 réalisations du CV. ${SAFETY}`,
     entretien: `Tu prépares un candidat à l'entretien. Donne 6 questions probables tirées de l'annonce ; pour chacune, l'argument du CV qui y répond le mieux ; puis le point faible du profil face à l'annonce et comment le présenter. Markdown, en français. ${SAFETY}`,
   }[kind];
