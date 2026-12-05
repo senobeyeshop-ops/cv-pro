@@ -1,45 +1,152 @@
 import { requireUserPage } from "@/lib/auth";
 import { supabaseServer } from "@/lib/supabase/server";
-import { BillingButtons } from "./BillingButtons";
-import { PRO_OFFERS } from "@/lib/plans";
+import { PlanButton } from "./BillingButtons";
+import { PLANS, PRO_OFFERS, TEMPLATE_OFFERS } from "@/lib/plans";
 
 const fcfa = (n: number) => `${n.toLocaleString("fr-FR")} FCFA`;
 
 export const metadata = { title: "Abonnement" };
 
-export default async function AbonnementPage({ searchParams }: { searchParams: Promise<{ ok?: string; annule?: string }> }) {
+const FREE = [
+  `${PLANS.free.applicationsPerMonth} candidatures par mois`,
+  "Offres du Sénégal, de Côte d'Ivoire et du Mali, mises à jour toutes les 3 heures",
+  "CV adapté à chaque offre, lettre de motivation et préparation à l'entretien par l'IA",
+  "2 modèles de CV : Sobre ATS et Classique",
+  "Export en PDF et en Word",
+  `Modèles Premium à l'unité : ${fcfa(TEMPLATE_OFFERS.single.priceXof)}`,
+];
+const PRO = [
+  "Tout ce que comprend le plan Gratuit",
+  `Candidatures illimitées (usage normal, jusqu'à ${PLANS.pro.applicationsPerMonth} par mois)`,
+  "Les 8 modèles de CV inclus, dont 6 Premium : Banque & Finance, ONG & Institutions, Jeune diplômé, Commercial, Tech, Cadre dirigeant",
+  `Génération par l'IA ${Math.round(PLANS.pro.aiCapMicroEur / PLANS.free.aiCapMicroEur)} fois plus large`,
+  "Sans renouvellement automatique : tu prolonges quand tu veux",
+];
+
+function Features({ items }: { items: string[] }) {
+  return (
+    <ul className="plan-features">
+      {items.map((f) => (
+        <li key={f}>
+          <svg
+            aria-hidden="true"
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+          >
+            <path d="M3 8.5l3 3 7-7" />
+          </svg>
+          <span>{f}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export default async function AbonnementPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ ok?: string; annule?: string }>;
+}) {
   await requireUserPage();
-  const [{ ok, annule }, supabase] = await Promise.all([searchParams, supabaseServer()]);
+  const [{ ok, annule }, supabase] = await Promise.all([
+    searchParams,
+    supabaseServer(),
+  ]);
   const { data: sub } = await supabase
     .from("subscriptions")
     .select("plan,status,current_period_end")
-    .maybeSingle<{ plan: string; status: string; current_period_end: string | null }>();
+    .maybeSingle<{
+      plan: string;
+      status: string;
+      current_period_end: string | null;
+    }>();
   const isPro =
     sub?.plan === "pro" &&
     ["active", "trialing", "past_due"].includes(sub.status) &&
     (!sub.current_period_end || new Date(sub.current_period_end) > new Date());
+  const monthly = PRO_OFFERS.month.priceXof;
+  const yearly = PRO_OFFERS.year.priceXof;
+  const freeMonths = Math.round((monthly * 12 - yearly) / monthly);
 
   return (
-    <main className="container stack" style={{ maxWidth: 640 }}>
+    <main className="container stack" style={{ maxWidth: 1040 }}>
       <h1 style={{ margin: 0 }}>Abonnement</h1>
-      {ok && <p className="success">Paiement reçu. Ton plan s&apos;active dans quelques secondes (recharge la page).</p>}
-      {annule && <p className="muted">Paiement annulé. Aucun montant n&apos;a été débité.</p>}
-      <div className="card stack">
+      {ok && (
+        <p className="success">
+          Paiement reçu. Ton plan s&apos;active dans quelques secondes (recharge
+          la page).
+        </p>
+      )}
+      {annule && (
+        <p className="muted">
+          Paiement annulé. Aucun montant n&apos;a été débité.
+        </p>
+      )}
+      <p style={{ margin: 0 }}>
         <strong>Plan actuel : {isPro ? "Pro" : "Gratuit"}</strong>
         {sub?.current_period_end && isPro && (
-          <span className="muted">Pro actif jusqu&apos;au {new Date(sub.current_period_end).toLocaleDateString("fr-FR")}</span>
+          <span className="muted">
+            {" "}
+            · actif jusqu&apos;au{" "}
+            {new Date(sub.current_period_end).toLocaleDateString("fr-FR")}
+          </span>
         )}
-        <span className="muted">Gratuit : 3 candidatures / mois. Pro : candidatures illimitées dans la limite d&apos;un usage normal.</span>
-        <span className="muted">
-          Pro : {fcfa(PRO_OFFERS.month.priceXof)} / mois, ou {fcfa(PRO_OFFERS.year.priceXof)} / an (2 mois offerts). Sans
-          renouvellement automatique.
-        </span>
-        <BillingButtons
-          isPro={isPro}
-          month={{ interval: "month", price: fcfa(PRO_OFFERS.month.priceXof) }}
-          year={{ interval: "year", price: fcfa(PRO_OFFERS.year.priceXof) }}
-        />
+      </p>
+
+      <div className="plan-grid">
+        <section className="card stack plan-card">
+          <h2 className="plan-name">Gratuit</h2>
+          <p className="plan-price">0 FCFA</p>
+          <Features items={FREE} />
+          {!isPro && <span className="plan-current">Ton plan actuel</span>}
+        </section>
+
+        <section className="card stack plan-card">
+          <h2 className="plan-name">Pro mensuel</h2>
+          <p className="plan-price">
+            {fcfa(monthly)} <span className="muted">/ mois</span>
+          </p>
+          <Features items={PRO} />
+          <PlanButton
+            interval="month"
+            label={isPro ? "Prolonger d'un mois" : "Passer Pro mensuel"}
+          />
+        </section>
+
+        <section className="card stack plan-card plan-best">
+          <span className="plan-badge">Le plus avantageux</span>
+          <h2 className="plan-name">Pro annuel</h2>
+          <p className="plan-price">
+            {fcfa(yearly)} <span className="muted">/ an</span>
+          </p>
+          <p className="muted" style={{ margin: 0 }}>
+            Soit {fcfa(Math.round(yearly / 12))} par mois : {freeMonths} mois
+            offerts
+          </p>
+          <Features
+            items={[
+              "Tout ce que comprend le Pro mensuel",
+              `${freeMonths} mois offerts par rapport au mensuel`,
+              "Un an de tranquillité, sans penser à renouveler",
+            ]}
+          />
+          <PlanButton
+            interval="year"
+            label={isPro ? "Prolonger d'un an" : "Passer Pro annuel"}
+            primary
+          />
+        </section>
       </div>
+
+      <p className="muted" style={{ margin: 0 }}>
+        Paiement par Wave, Orange Money, Free Money ou carte bancaire via
+        PayTech. Un paiement en cours d&apos;abonnement prolonge ta date de fin,
+        sans rien perdre.
+      </p>
     </main>
   );
 }

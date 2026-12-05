@@ -65,3 +65,16 @@ nav.top a { text-decoration: none; }
   body.printing-cv .cv-preview-box, body.printing-cv .cv-preview-clip { position: static !important; height: auto !important; width: auto !important; margin: 0 !important; overflow: visible !important; padding: 0 !important; background: none !important; }
   body.printing-cv #cv-print { position: absolute; left: 0; top: 0; transform: none !important; box-shadow: none !important; }
 }
+
+/* Page Abonnement : formules côte à côte */
+.plan-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; align-items: stretch; }
+.plan-card { position: relative; }
+.plan-best { border: 2px solid var(--brand); }
+.plan-badge { position: absolute; top: -12px; left: 20px; background: var(--brand); color: #fff; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; }
+.plan-name { margin: 0; font-size: 18px; }
+.plan-price { margin: 0; font-size: 28px; font-weight: 700; }
+.plan-price .muted { font-size: 15px; font-weight: 400; }
+.plan-features { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.plan-features li { display: flex; gap: 8px; align-items: flex-start; }
+.plan-features svg { flex-shrink: 0; margin-top: 3px; color: var(--brand); }
+.plan-current { font-weight: 600; color: var(--muted, #555); }

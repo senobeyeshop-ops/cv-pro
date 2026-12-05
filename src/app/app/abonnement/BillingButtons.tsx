@@ -1,17 +1,23 @@
 "use client";
 import { useState } from "react";
 
-type Offer = { interval: "month" | "year"; price: string };
-
 /**
- * Le navigateur ne choisit que « mensuel » ou « annuel » ; le prix est fixé côté serveur.
- * PayTech encaisse des paiements uniques : pas de renouvellement automatique, donc rien à résilier.
+ * Bouton de paiement d'une formule Pro. Le navigateur n'envoie que « mensuel » ou « annuel » :
+ * le prix est fixé côté serveur. PayTech : paiement unique, sans renouvellement automatique.
  */
-export function BillingButtons({ isPro, month, year }: { isPro: boolean; month: Offer; year: Offer }) {
+export function PlanButton({
+  interval,
+  label,
+  primary,
+}: {
+  interval: "month" | "year";
+  label: string;
+  primary?: boolean;
+}) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function go(interval: Offer["interval"]) {
+  async function go() {
     setBusy(true);
     setError(null);
     const res = await fetch("/api/abonnement/checkout", {
@@ -26,17 +32,20 @@ export function BillingButtons({ isPro, month, year }: { isPro: boolean; month: 
   }
 
   return (
-    <div className="stack">
-      <div className="row">
-        <button className="btn" disabled={busy} onClick={() => go("month")}>
-          {isPro ? "Prolonger d'un mois" : "Passer Pro (mensuel)"} — {month.price}
-        </button>
-        <button className="btn secondary" disabled={busy} onClick={() => go("year")}>
-          {isPro ? "Prolonger d'un an" : "Pro annuel"} — {year.price}
-        </button>
-      </div>
-      <span className="muted">Paiement par Wave, Orange Money, Free Money ou carte bancaire via PayTech.</span>
-      {error && <p className="error" role="alert">{error}</p>}
+    <div className="stack" style={{ gap: 6 }}>
+      <button
+        className={`btn ${primary ? "" : "secondary"}`}
+        style={{ justifyContent: "center" }}
+        disabled={busy}
+        onClick={go}
+      >
+        {busy ? "Ouverture du paiement…" : label}
+      </button>
+      {error && (
+        <p className="error" role="alert" style={{ margin: 0 }}>
+          {error}
+        </p>
+      )}
     </div>
   );
 }
