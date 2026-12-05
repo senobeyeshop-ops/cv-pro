@@ -78,3 +78,19 @@ nav.top a { text-decoration: none; }
 .plan-features li { display: flex; gap: 8px; align-items: flex-start; }
 .plan-features svg { flex-shrink: 0; margin-top: 3px; color: var(--brand); }
 .plan-current { font-weight: 600; color: var(--muted, #555); }
+
+/* Pages légales et « Mes données » */
+.legal h2 { margin: 12px 0 0; font-size: 20px; }
+.legal p, .legal ul, .legal ol { margin: 0; }
+.legal section { scroll-margin-top: 16px; }
+.table-scroll { overflow-x: auto; }
+.legal-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.legal-table th, .legal-table td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.legal-table th { background: #f1efe9; }
+.legal-table td:first-child { font-weight: 600; width: 32%; }
+.data-list { margin: 0; display: grid; gap: 8px; }
+.data-list div { display: flex; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+.data-list dt { color: var(--muted); }
+.data-list dd { margin: 0; font-weight: 600; text-align: right; }
+.site-footer { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; padding: 28px 16px; color: var(--muted); font-size: 14px; }
+.site-footer a { color: inherit; }

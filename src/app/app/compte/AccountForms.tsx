@@ -3,9 +3,16 @@ import { useActionState, useState } from "react";
 import { useRouter } from "next/navigation";
 import { updatePassword, type FormState } from "@/app/connexion/actions";
 
-export function AccountForms() {
+export function AccountForms({
+  showPassword = true,
+}: {
+  showPassword?: boolean;
+}) {
   const router = useRouter();
-  const [pwState, pwAction, pwPending] = useActionState<FormState, FormData>(updatePassword, {});
+  const [pwState, pwAction, pwPending] = useActionState<FormState, FormData>(
+    updatePassword,
+    {},
+  );
   const [confirm, setConfirm] = useState("");
   const [delError, setDelError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -23,23 +30,52 @@ export function AccountForms() {
       return;
     }
     setDeleting(false);
-    setDelError((await res.json().catch(() => ({}))).error ?? "Suppression impossible");
+    setDelError(
+      (await res.json().catch(() => ({}))).error ?? "Suppression impossible",
+    );
   }
 
   return (
     <>
-      <form action={pwAction} className="card stack">
-        <strong>Changer de mot de passe</strong>
-        <input className="input" type="password" name="password" minLength={10} maxLength={128} required autoComplete="new-password" placeholder="Nouveau mot de passe" />
-        <button className="btn" disabled={pwPending}>Enregistrer</button>
-        {pwState.error && <p className="error">{pwState.error}</p>}
-        {pwState.ok && <p className="success">{pwState.ok}</p>}
-      </form>
+      {showPassword && (
+        <form action={pwAction} className="card stack">
+          <strong>Changer de mot de passe</strong>
+          <input
+            className="input"
+            type="password"
+            name="password"
+            minLength={10}
+            maxLength={128}
+            required
+            autoComplete="new-password"
+            placeholder="Nouveau mot de passe"
+          />
+          <button className="btn" disabled={pwPending}>
+            Enregistrer
+          </button>
+          {pwState.error && <p className="error">{pwState.error}</p>}
+          {pwState.ok && <p className="success">{pwState.ok}</p>}
+        </form>
+      )}
       <div className="card stack">
         <strong>Supprimer mon compte</strong>
-        <span className="muted">Ton CV, tes candidatures et ton abonnement sont supprimés définitivement. Tape SUPPRIMER pour confirmer.</span>
-        <input className="input" value={confirm} onChange={(e) => setConfirm(e.target.value)} aria-label="Confirmation" />
-        <button className="btn" style={{ background: "#b42318" }} disabled={confirm !== "SUPPRIMER" || deleting} onClick={deleteAccount}>
+        <span className="muted">
+          Ton CV, tes candidatures, ton abonnement et tes modèles achetés sont
+          supprimés définitivement. Les paiements sont gardés 10 ans pour la
+          comptabilité, sans lien avec toi. Tape SUPPRIMER pour confirmer.
+        </span>
+        <input
+          className="input"
+          value={confirm}
+          onChange={(e) => setConfirm(e.target.value)}
+          aria-label="Confirmation"
+        />
+        <button
+          className="btn"
+          style={{ background: "#b42318" }}
+          disabled={confirm !== "SUPPRIMER" || deleting}
+          onClick={deleteAccount}
+        >
           Supprimer définitivement
         </button>
         {delError && <p className="error">{delError}</p>}

@@ -2,9 +2,14 @@ import Link from "next/link";
 import { Providers } from "@/components/Providers";
 import { requireUserPage } from "@/lib/auth";
 import { signOutEverywhere } from "@/app/connexion/actions";
+import { SiteFooter } from "@/components/SiteFooter";
 
 // Espace connecté : rendu côté serveur à chaque requête (données privées, jamais mises en cache par le CDN).
-export default async function AppLayout({ children }: { children: React.ReactNode }) {
+export default async function AppLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const user = await requireUserPage();
   return (
     <Providers>
@@ -22,6 +27,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         </form>
       </nav>
       {children}
+      <SiteFooter />
     </Providers>
   );
 }
