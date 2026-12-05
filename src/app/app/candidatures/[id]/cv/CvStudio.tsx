@@ -16,23 +16,29 @@ export function CvStudio({
   applicationId,
   stored,
   isPro,
+  owned,
 }: {
   applicationId: string;
   stored: StoredCv;
   isPro: boolean;
+  owned: TemplateId[];
 }) {
   const [template, setTemplate] = useState<TemplateId>(stored.template);
   const [accent, setAccent] = useState<string | null>(stored.accent);
   const [scale, setScale] = useState(0.6);
   const [sheetH, setSheetH] = useState(1123);
-  const [busy, setBusy] = useState<"pdf" | "word" | null>(null);
+  const [busy, setBusy] = useState<"pdf" | "word" | "buy" | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const boxRef = useRef<HTMLDivElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
 
   const tpl = templateById(template);
   const color = accent ?? tpl.accent;
-  const locked = tpl.premium && !isPro;
+  const unlocked = (id: TemplateId) => isPro || owned.includes(id);
+  const locked = tpl.premium && !unlocked(tpl.id);
+  const premiumLeft = TEMPLATES.filter(
+    (t) => t.premium && !unlocked(t.id),
+  ).length;
   const Render = RENDERERS[template];
 
   // Aperçu à l'échelle de la largeur disponible (la feuille reste en A4 réel pour l'impression)
@@ -85,6 +91,28 @@ export function CvStudio({
     });
   }
 
+  async function buy(product: "template" | "template_pack") {
+    setBusy("buy");
+    setNote(null);
+    try {
+      const res = await fetch("/api/modeles/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          product,
+          template: product === "template" ? template : undefined,
+          applicationId,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.url) return window.location.assign(data.url);
+      setNote(data.error ?? "Paiement indisponible pour le moment.");
+    } catch {
+      setNote("Paiement indisponible pour le moment.");
+    }
+    setBusy(null);
+  }
+
   async function exportWord() {
     setBusy("word");
     setNote(null);
@@ -129,11 +157,13 @@ export function CvStudio({
               <span className="stack" style={{ gap: 2, textAlign: "left" }}>
                 <strong>{t.label}</strong>
                 <span className="muted" style={{ fontSize: 12 }}>
-                  {t.premium
-                    ? isPro
+                  {!t.premium
+                    ? "Gratuit"
+                    : isPro
                       ? "Premium · inclus"
-                      : "Premium · plan Pro"
-                    : "Gratuit"}
+                      : owned.includes(t.id)
+                        ? "Premium · acheté"
+                        : "Premium · 1 000 FCFA"}
                 </span>
               </span>
             </button>
@@ -160,9 +190,29 @@ export function CvStudio({
 
       <div className="row">
         {locked ? (
-          <a className="btn" href="/app/abonnement">
-            Passer Pro pour utiliser ce modèle
-          </a>
+          <>
+            <button
+              className="btn"
+              disabled={busy !== null}
+              onClick={() => buy("template")}
+            >
+              {busy === "buy"
+                ? "Ouverture du paiement…"
+                : `Acheter « ${tpl.label} » — 1 000 FCFA`}
+            </button>
+            {premiumLeft >= 4 && (
+              <button
+                className="btn secondary"
+                disabled={busy !== null}
+                onClick={() => buy("template_pack")}
+              >
+                Pack des {premiumLeft} modèles Premium — 3 500 FCFA
+              </button>
+            )}
+            <a className="btn secondary" href="/app/abonnement">
+              Ou passer Pro : tous inclus
+            </a>
+          </>
         ) : (
           <>
             <button

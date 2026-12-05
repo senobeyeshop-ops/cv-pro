@@ -3,8 +3,8 @@ import { handleError, HttpError } from "@/lib/http";
 import { uuidParam } from "@/lib/validation";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { supabaseAdmin } from "@/lib/supabase/server";
-import { planOf } from "@/lib/plans";
-import { cvStyleSchema, parseStoredCv, templateById } from "@/lib/cv-model";
+import { canUseTemplate } from "@/lib/templates-access";
+import { cvStyleSchema, parseStoredCv } from "@/lib/cv-model";
 
 export const runtime = "nodejs";
 
@@ -19,8 +19,8 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
     await enforceRateLimit("api", user.id);
     const style = cvStyleSchema.parse(await req.json());
 
-    if (templateById(style.template).premium && (await planOf(user.id)) !== "pro") {
-      throw new HttpError(402, "Ce modèle fait partie des modèles Premium, inclus dans le plan Pro.");
+    if (!(await canUseTemplate(user.id, style.template))) {
+      throw new HttpError(402, "Ce modèle Premium est à débloquer : achat à l'unité, pack ou plan Pro.");
     }
 
     const db = supabaseAdmin();

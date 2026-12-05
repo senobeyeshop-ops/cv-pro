@@ -1,6 +1,6 @@
 "use client";
 import { useRef, useState } from "react";
-import type { StoredCv } from "@/lib/cv-model";
+import type { StoredCv, TemplateId } from "@/lib/cv-model";
 import { CvStudio } from "./cv/CvStudio";
 
 type Kind = "cv" | "lettre" | "entretien";
@@ -16,11 +16,13 @@ export function Generator({
   initial,
   initialCv,
   isPro,
+  owned,
 }: {
   applicationId: string;
   initial: Record<Kind, string>;
   initialCv: StoredCv | null;
   isPro: boolean;
+  owned: TemplateId[];
 }) {
   const [tab, setTab] = useState<Kind>("cv");
   const [texts, setTexts] = useState(initial);
@@ -143,6 +145,7 @@ export function Generator({
             applicationId={applicationId}
             stored={cv}
             isPro={isPro}
+            owned={owned}
           />
         ) : (
           <>

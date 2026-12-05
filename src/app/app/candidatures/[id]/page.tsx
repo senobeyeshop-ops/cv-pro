@@ -5,6 +5,7 @@ import { Generator } from "./Generator";
 import { requireUserPage } from "@/lib/auth";
 import { planOf } from "@/lib/plans";
 import { parseStoredCv } from "@/lib/cv-model";
+import { ownedTemplates } from "@/lib/templates-access";
 
 type Detail = {
   id: string;
@@ -21,26 +22,30 @@ type Detail = {
 
 export default async function CandidaturePage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ achat?: string }>;
 }) {
-  const parsed = uuidParam.safeParse((await params).id);
+  const [{ id }, { achat }] = await Promise.all([params, searchParams]);
+  const parsed = uuidParam.safeParse(id);
   if (!parsed.success) notFound();
   const user = await requireUserPage();
   const supabase = await supabaseServer();
   // RLS : une candidature d'un autre utilisateur renvoie null → 404
-  const { data } = await supabase
-    .from("applications")
-    .select(
-      "id,adapted_cv,cover_letter,interview_prep,offer:job_offers(title,company,location,url)",
-    )
-    .eq("id", parsed.data)
-    .maybeSingle<Detail>();
+  const [{ data }, plan, owned] = await Promise.all([
+    supabase
+      .from("applications")
+      .select(
+        "id,adapted_cv,cover_letter,interview_prep,offer:job_offers(title,company,location,url)",
+      )
+      .eq("id", parsed.data)
+      .maybeSingle<Detail>(),
+    planOf(user.id),
+    ownedTemplates(user.id),
+  ]);
   if (!data) notFound();
-  const [isPro, storedCv] = [
-    (await planOf(user.id)) === "pro",
-    parseStoredCv(data.adapted_cv),
-  ];
+  const storedCv = parseStoredCv(data.adapted_cv);
 
   return (
     <main className="container stack">
@@ -60,6 +65,17 @@ export default async function CandidaturePage({
           </a>
         )}
       </p>
+      {achat === "ok" && (
+        <p className="success" style={{ margin: 0 }}>
+          Paiement reçu. Ton modèle se débloque dans quelques secondes :
+          recharge la page si besoin.
+        </p>
+      )}
+      {achat === "annule" && (
+        <p className="muted" style={{ margin: 0 }}>
+          Achat annulé. Aucun montant n&apos;a été débité.
+        </p>
+      )}
       <Generator
         applicationId={data.id}
         initial={{
@@ -68,7 +84,8 @@ export default async function CandidaturePage({
           entretien: data.interview_prep ?? "",
         }}
         initialCv={storedCv}
-        isPro={isPro}
+        isPro={plan === "pro"}
+        owned={owned}
       />
     </main>
   );

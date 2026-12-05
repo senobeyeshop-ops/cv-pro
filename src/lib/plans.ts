@@ -33,3 +33,9 @@ export function startOfMonthUtc() {
   const d = new Date();
   return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1)).toISOString();
 }
+
+/** Achat de modèles de CV Premium sans abonnement (accès définitif). */
+export const TEMPLATE_OFFERS = {
+  single: { priceXof: 1_000, label: "Modèle de CV Premium" },
+  pack: { priceXof: 3_500, label: "Pack des 6 modèles de CV Premium" },
+} as const;

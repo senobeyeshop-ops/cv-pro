@@ -33,3 +33,8 @@ export const searchPrefsSchema = z.object({
   country: z.enum(SEARCH_COUNTRY_CODES),
   targetTitle: z.string().trim().max(120).optional().default(""),
 });
+export const templateCheckoutSchema = z.object({
+  product: z.enum(["template", "template_pack"]),
+  template: z.string().regex(/^[a-z]{2,20}$/).optional(),
+  applicationId: z.string().uuid().optional(),
+});
