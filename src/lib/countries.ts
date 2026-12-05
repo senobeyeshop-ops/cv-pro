@@ -1,6 +1,6 @@
 /** Pays de recherche proposés, avec la source d'offres qui les alimente. */
 export const SEARCH_COUNTRIES = [
-  { code: "SN", label: "Sénégal", source: "emploidakar.com" },
+  { code: "SN", label: "Sénégal", source: "senjob, concoursn, emploisenegal, goafricaonline" },
   { code: "CI", label: "Côte d'Ivoire", source: "educarriere.ci" },
   { code: "ML", label: "Mali", source: "malibaara.com" },
   { code: "FR", label: "France", source: "Adzuna" },
