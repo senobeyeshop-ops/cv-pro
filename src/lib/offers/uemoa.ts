@@ -5,7 +5,8 @@ import type { RawOffer } from "@/lib/offers/adzuna";
 /**
  * Sites d'emploi du Sénégal et de l'espace UEMOA (mêmes sources que le Radar d'offres de LIGGÉEY).
  *  - emploidakar.com (SN) : API REST publique de WordPress / WP Job Manager.
- *  - malibaara.com (ML) et emploi.educarriere.ci (CI) : pages publiques de liste, lues comme un visiteur.
+ *  - malibaara.com (ML) : API publique utilisée par sa propre page d'accueil.
+ *  - emploi.educarriere.ci (CI) : page publique de liste + fiches, lues comme un visiteur.
  * On garde toujours le lien vers l'annonce d'origine : la candidature se fait sur le site source.
  * Volume volontairement faible (1 page de liste + quelques fiches par passage) pour ne pas charger ces sites.
  */
@@ -43,8 +44,12 @@ export function htmlToText(html: string, max = 8000) {
 
 const clean = (s: string | undefined | null, max = 200) => (s ? htmlToText(s, max).replace(/\s+/g, " ").trim() || null : null);
 
+/** Le site refuse explicitement notre accès (403/401) : on n'insiste pas et on ne contourne pas. */
+export class SourceRefused extends Error {}
+
 async function getText(url: string) {
   const res = await fetchWithTimeout(url, { timeoutMs: 8_000, headers: { "User-Agent": UA, Accept: "text/html,application/json" } });
+  if (res.status === 401 || res.status === 403) throw new SourceRefused(`${new URL(url).host} HTTP ${res.status}`);
   if (!res.ok) throw new Error(`${new URL(url).host} HTTP ${res.status}`);
   return res.text();
 }
@@ -101,45 +106,36 @@ async function emploidakar(): Promise<RawOffer[]> {
 }
 
 /* ------------------------------------------------------------------ malibaara.com (ML) */
-async function malibaaraList(): Promise<RawOffer[]> {
-  const html = await getText("https://malibaara.com/");
-  const out: RawOffer[] = [];
-  for (const block of html.split('<div class="job-list">').slice(1)) {
-    const link = block.match(/<h5[^>]*>\s*<a href="(https:\/\/malibaara\.com\/jobs\/details\/(\d+))">([\s\S]*?)<\/a>/);
-    if (!link) continue;
-    const published = block.match(/Date de Publication:\s*([^<]+)/)?.[1];
-    const excerpt = block.match(/<div style="text-align: justify[^>]*>([\s\S]*?)<\/div>/)?.[1];
-    const company = block.match(/<span>Par <\/span><a[^>]*>([\s\S]*?)<\/a>/)?.[1];
-    out.push({
+type MbJob = {
+  title?: string;
+  jobNumber?: string;
+  location?: string;
+  type?: string;
+  description?: string;
+  companyName?: string;
+  postedDate?: string;
+};
+
+/** API publique appelée par la page d'accueil de malibaara.com (offres actives, description incluse). */
+async function malibaara(): Promise<RawOffer[]> {
+  const body = JSON.parse(await getText("https://malibaara-services.com/Jobs/search?includeDescription=true")) as { documents?: MbJob[] };
+  return (body.documents ?? [])
+    .filter((j) => j.jobNumber && /^\d+$/.test(j.jobNumber))
+    .map((j) => ({
       source: "malibaara",
-      external_id: link[2],
-      title: clean(link[3]) ?? "Offre d'emploi",
-      company: clean(company),
-      location: "Mali",
+      external_id: j.jobNumber!,
+      title: clean(j.title) ?? "Offre d'emploi",
+      company: clean(j.companyName),
+      location: clean(j.location) ? `${clean(j.location)}, Mali` : "Mali",
       country: "ML",
-      description: excerpt ? htmlToText(excerpt, 1500) : null,
-      url: link[1],
+      // On ne garde que le texte de l'annonce : jamais les emails ou téléphones de contact de l'API.
+      description: j.description ? htmlToText(j.description) : null,
+      url: `https://malibaara.com/jobs/details/${j.jobNumber}`,
       salary_min: null,
       salary_max: null,
-      contract_type: null,
-      published_at: parseFrDate(published),
-    });
-  }
-  return out;
-}
-
-function malibaaraDetail(html: string): Partial<RawOffer> {
-  const field = (label: string) =>
-    clean(html.match(new RegExp(`<label class="mb-0">${label}</label><span[^>]*>([\\s\\S]*?)</span>`))?.[1]);
-  const marker = ">Description</h5>";
-  const start = html.indexOf(marker);
-  const end = start > 0 ? html.indexOf('<div class="col-lg-4">', start) : -1;
-  const contract = field("Type de contrat");
-  return {
-    location: field("Ville"),
-    contract_type: contract && contract !== "NA" ? contract : null,
-    description: start > 0 ? htmlToText(html.slice(start + marker.length, end > 0 ? end : start + 60_000)) : undefined,
-  };
+      contract_type: j.type && j.type !== "NA" ? clean(j.type, 40) : null,
+      published_at: j.postedDate ? new Date(`${j.postedDate}Z`).toISOString() : null,
+    }));
 }
 
 /* ------------------------------------------------------------------ emploi.educarriere.ci (CI) */
@@ -182,12 +178,11 @@ function educarriereDetail(html: string): Partial<RawOffer> {
 
 /* ------------------------------------------------------------------ orchestration */
 const DETAIL: Partial<Record<UemoaSource, (html: string) => Partial<RawOffer>>> = {
-  malibaara: malibaaraDetail,
   educarriere: educarriereDetail,
 };
 const LIST: Record<UemoaSource, () => Promise<RawOffer[]>> = {
   emploidakar,
-  malibaara: malibaaraList,
+  malibaara,
   educarriere: educarriereList,
 };
 

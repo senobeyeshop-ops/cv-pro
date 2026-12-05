@@ -3,7 +3,7 @@ import { supabaseAdmin } from "@/lib/supabase/server";
 import { extractCvText } from "@/lib/cv-file";
 import { completeJson, assertAiBudget } from "@/lib/ai";
 import { fetchAdzuna, type RawOffer } from "@/lib/offers/adzuna";
-import { fetchUemoaSource, SOURCE_COUNTRY, UEMOA_SOURCES, type UemoaSource } from "@/lib/offers/uemoa";
+import { fetchUemoaSource, SourceRefused, SOURCE_COUNTRY, UEMOA_SOURCES, type UemoaSource } from "@/lib/offers/uemoa";
 import { keywords, scoreOffer } from "@/lib/matching";
 import { sendEmail, type EmailTemplate } from "@/lib/email";
 import { log } from "@/lib/log";
@@ -102,7 +102,14 @@ const handlers: Record<JobKind, (p: Record<string, string>) => Promise<void>> = 
         .gte("fetched_at", new Date(Date.now() - 60 * 864e5).toISOString())
         .limit(5000)
         .returns<{ external_id: string }[]>();
-      const offers = await fetchUemoaSource(src, new Set((existing ?? []).map((e) => e.external_id)));
+      let offers: RawOffer[];
+      try {
+        offers = await fetchUemoaSource(src, new Set((existing ?? []).map((e) => e.external_id)));
+      } catch (err) {
+        if (!(err instanceof SourceRefused)) throw err; // panne passagère : la file réessaiera
+        log.warn("sync_offers.refused", { source: src, error: err.message });
+        return;
+      }
       await upsertOffers(offers);
       const users = await rematch(SOURCE_COUNTRY[src], `${slot()}:${src}`);
       log.info("sync_offers.source", { source: src, offers: offers.length, users });
