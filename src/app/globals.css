@@ -46,3 +46,22 @@ nav.top a { text-decoration: none; }
 .offer-list { height: 70vh; overflow: auto; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
 .hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 32px; align-items: center; }
 @media (max-width: 800px) { .hero { grid-template-columns: 1fr; } }
+
+/* Studio CV : galerie de modèles, couleurs, aperçu A4 */
+.cv-templates { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+.cv-template { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: inherit; cursor: pointer; font: inherit; }
+.cv-template.active { border-color: var(--brand); box-shadow: 0 0 0 2px var(--brand); }
+.cv-swatch { width: 18px; height: 18px; border-radius: 50%; flex-shrink: 0; }
+.cv-color { width: 32px; height: 32px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--line); cursor: pointer; padding: 0; }
+.cv-color.active { box-shadow: 0 0 0 3px var(--brand); }
+.cv-preview-box { background: #e9e7e2; border-radius: 10px; padding: 12px; }
+.cv-preview-box #cv-print { box-shadow: 0 2px 12px rgba(0,0,0,.15); }
+.cv-watermark { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; font-size: 42px; font-weight: 800; letter-spacing: 4px; color: rgba(0,0,0,.12); transform: rotate(-30deg); }
+@media print {
+  @page { size: A4; margin: 0; }
+  body.printing-cv { -webkit-print-color-adjust: exact; print-color-adjust: exact; background: #fff; }
+  body.printing-cv * { visibility: hidden; }
+  body.printing-cv #cv-print, body.printing-cv #cv-print * { visibility: visible; }
+  body.printing-cv .cv-preview-box, body.printing-cv .cv-preview-clip { position: static !important; height: auto !important; overflow: visible !important; padding: 0 !important; background: none !important; }
+  body.printing-cv #cv-print { position: absolute; left: 0; top: 0; transform: none !important; box-shadow: none !important; }
+}

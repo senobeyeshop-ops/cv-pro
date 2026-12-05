@@ -37,3 +37,23 @@ export function promptFor(kind: "cv" | "lettre" | "entretien", offer: Offer, cvT
     { role: "user" as const, content: `${offerBlock(offer)}\n\n${cvBlock(cvText)}` },
   ];
 }
+
+/** CV adapté au format structuré (JSON), rendu ensuite dans un modèle de mise en page. */
+export function promptCvStructured(offer: Offer, cvText: string) {
+  const rules = COUNTRY_RULES[offer.country] ?? "";
+  const system =
+    "Tu adaptes un CV à une annonce précise, en français, et tu réponds UNIQUEMENT par un objet JSON valide de cette forme : " +
+    '{"nom":"","titre":"","contact":{"ville":"","telephone":"","email":"","lien":""},"profil":"",' +
+    '"experiences":[{"poste":"","entreprise":"","lieu":"","debut":"","fin":"","points":[""]}],' +
+    '"formations":[{"diplome":"","etablissement":"","annee":""}],"competences":[""],"logiciels":[""],' +
+    '"langues":[{"langue":"","niveau":""}],"extras":[""]}. ' +
+    "« titre » : l'intitulé visé, proche de celui de l'annonce si le parcours le justifie. « profil » : 3 phrases au plus, orientées vers l'annonce. " +
+    "« experiences » : de la plus récente à la plus ancienne, 2 à 5 « points » par poste, verbes d'action, mots-clés de l'annonce quand le CV les justifie ; « fin » vaut « aujourd'hui » pour le poste actuel. " +
+    "« competences » : 6 à 10 compétences métier ; « logiciels » : outils cités dans le CV ; « extras » : certifications, engagements ou bénévolat présents dans le CV. " +
+    "Laisse une chaîne vide ou une liste vide pour toute information absente. Pas de Markdown, pas d'image, pas de texte hors du JSON. " +
+    `Règles du pays : ${rules} ${SAFETY}`;
+  return [
+    { role: "system" as const, content: system },
+    { role: "user" as const, content: `${offerBlock(offer)}\n\n${cvBlock(cvText)}` },
+  ];
+}
