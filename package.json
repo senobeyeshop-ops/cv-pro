@@ -1,0 +1,50 @@
+{
+  "name": "cvmove-clone",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test:rls": "tsx scripts/test-rls.ts",
+    "scan:secrets": "node scripts/scan-secrets.mjs",
+    "check:packages": "node scripts/check-packages.mjs",
+    "audit:deps": "npm audit --audit-level=high",
+    "db:push": "supabase db push",
+    "db:types": "supabase gen types typescript --project-id $SUPABASE_PROJECT_ID > src/lib/database.types.ts",
+    "prelaunch": "npm run check:packages && npm run audit:deps && npm run typecheck && npm run lint && npm run build && npm run scan:secrets"
+  },
+  "dependencies": {
+    "@opentelemetry/api": "^1.9.1",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.0",
+    "@tanstack/react-query": "^5.108.4",
+    "@tanstack/react-virtual": "^3.14.32",
+    "@vercel/otel": "^2.3.0",
+    "mammoth": "^1.13.0",
+    "next": "16.5.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "^0.0.1",
+    "stripe": "^23.2.0",
+    "unpdf": "^2.2.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@netlify/functions": "^6.1.2",
+    "@types/node": "^20",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.0",
+    "pg": "^8.23.1",
+    "tsx": "^4.23.15",
+    "typescript": "^5"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
