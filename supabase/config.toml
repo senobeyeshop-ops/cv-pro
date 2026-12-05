@@ -1,0 +1,51 @@
+# Réglages Supabase CLI (supabase link / supabase config push).
+# Les mêmes réglages se font aussi dans le tableau de bord : Authentication > Settings.
+
+project_id = "cvmove-clone"
+
+[auth]
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["http://localhost:3000/auth/callback"]
+# Règle 8 : sessions qui expirent. Jeton d'accès 1 h, refresh token à usage unique.
+jwt_expiry = 3600
+enable_refresh_token_rotation = true
+refresh_token_reuse_interval = 10
+enable_signup = true
+minimum_password_length = 10
+password_requirements = "letters_digits"
+
+[auth.sessions]
+# Déconnexion après 7 jours d'inactivité et au plus tard après 30 jours (fonction des plans payants Supabase)
+inactivity_timeout = "168h"
+timebox = "720h"
+
+[auth.rate_limit]
+# Règle 7 : limites côté Supabase, en plus de celles de l'appli
+email_sent = 30
+sign_in_sign_ups = 30
+token_verifications = 30
+token_refresh = 150
+
+[auth.email]
+enable_signup = true
+enable_confirmations = true      # email vérifié obligatoire
+secure_password_change = true
+double_confirm_changes = true
+max_frequency = "60s"
+otp_expiry = 3600
+
+[auth.external.google]
+enabled = true
+client_id = "env(SUPABASE_AUTH_GOOGLE_CLIENT_ID)"
+secret = "env(SUPABASE_AUTH_GOOGLE_SECRET)"
+skip_nonce_check = false
+
+[storage]
+file_size_limit = "10MiB"
+
+[db.pooler]
+# Perf 25 : pool de connexions (Supavisor) ; l'appli passe par l'API REST qui utilise déjà un pool
+enabled = true
+pool_mode = "transaction"
+default_pool_size = 20
+max_client_conn = 200

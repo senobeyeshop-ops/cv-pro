@@ -1,0 +1,41 @@
+import { notFound } from "next/navigation";
+import { supabaseServer } from "@/lib/supabase/server";
+import { uuidParam } from "@/lib/validation";
+import { Generator } from "./Generator";
+
+type Detail = {
+  id: string;
+  adapted_cv: string | null;
+  cover_letter: string | null;
+  interview_prep: string | null;
+  offer: { title: string; company: string | null; location: string | null; url: string } | null;
+};
+
+export default async function CandidaturePage({ params }: { params: Promise<{ id: string }> }) {
+  const parsed = uuidParam.safeParse((await params).id);
+  if (!parsed.success) notFound();
+  const supabase = await supabaseServer();
+  // RLS : une candidature d'un autre utilisateur renvoie null → 404
+  const { data } = await supabase
+    .from("applications")
+    .select("id,adapted_cv,cover_letter,interview_prep,offer:job_offers(title,company,location,url)")
+    .eq("id", parsed.data)
+    .maybeSingle<Detail>();
+  if (!data) notFound();
+
+  return (
+    <main className="container stack">
+      <h1 style={{ margin: 0 }}>{data.offer?.title}</h1>
+      <p className="muted" style={{ margin: 0 }}>
+        {[data.offer?.company, data.offer?.location].filter(Boolean).join(" · ")} ·{" "}
+        {data.offer?.url && (
+          <a href={data.offer.url} target="_blank" rel="noopener noreferrer nofollow">Voir l&apos;annonce</a>
+        )}
+      </p>
+      <Generator
+        applicationId={data.id}
+        initial={{ cv: data.adapted_cv ?? "", lettre: data.cover_letter ?? "", entretien: data.interview_prep ?? "" }}
+      />
+    </main>
+  );
+}
