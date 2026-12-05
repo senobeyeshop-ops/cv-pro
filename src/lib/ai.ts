@@ -6,6 +6,17 @@ import { PLANS, planOf, startOfMonthUtc } from "@/lib/plans";
 import { log } from "@/lib/log";
 
 type Msg = { role: "system" | "user"; content: string };
+
+/**
+ * Modèles « qui réfléchissent » (gpt-oss, qwen3…) : effort de réflexion bas et réflexion non renvoyée,
+ * plus une marge de jetons car la réflexion est décomptée dans max_tokens.
+ */
+function modelParams(model: string, maxTokens: number) {
+  const reasoning = /gpt-oss|qwen3/i.test(model);
+  return reasoning
+    ? { max_tokens: maxTokens + 1024, reasoning_effort: "low", include_reasoning: false }
+    : { max_tokens: maxTokens };
+}
 type Usage = { input: number; output: number };
 
 /**
@@ -67,14 +78,14 @@ export async function streamCompletion(opts: {
     body: JSON.stringify({
       model: e.AI_MODEL,
       messages: opts.messages,
-      max_tokens: Math.min(opts.maxTokens ?? 1500, 3000), // plafond dur par appel
+      ...modelParams(e.AI_MODEL, Math.min(opts.maxTokens ?? 1500, 3000)), // plafond dur par appel
       temperature: 0.4,
       stream: true,
       stream_options: { include_usage: true },
     }),
   });
   if (!res.ok || !res.body) {
-    log.error("ai.upstream", { status: res.status });
+    log.error("ai.upstream", { status: res.status, model: e.AI_MODEL, detail: (await res.text().catch(() => "")).slice(0, 300) });
     throw new HttpError(502, "Le service de génération ne répond pas. Réessaie.");
   }
 
@@ -137,7 +148,7 @@ export async function completeJson<T>(userId: string | null, feature: string, me
     body: JSON.stringify({
       model: e.AI_MODEL,
       messages,
-      max_tokens: maxTokens,
+      ...modelParams(e.AI_MODEL, maxTokens),
       temperature: 0,
       response_format: { type: "json_object" },
     }),

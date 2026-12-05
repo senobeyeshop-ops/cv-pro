@@ -19,7 +19,8 @@ const schema = z.object({
 
   AI_BASE_URL: z.string().url().default("https://api.groq.com/openai/v1"),
   AI_API_KEY: z.string().min(10).optional(),
-  AI_MODEL: z.string().default("llama-3.3-70b-versatile"),
+  // llama-3.3-70b-versatile a été retiré par Groq le 16/08/2026 ; remplaçant recommandé : openai/gpt-oss-120b
+  AI_MODEL: z.string().default("openai/gpt-oss-120b"),
   AI_PRICE_INPUT_MICROEUR_PER_MTOK: z.coerce.number().default(550_000),
   AI_PRICE_OUTPUT_MICROEUR_PER_MTOK: z.coerce.number().default(750_000),
   AI_GLOBAL_MONTHLY_CAP_EUR: z.coerce.number().positive().default(30),
