@@ -12,10 +12,10 @@ const schema = z.object({
   NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(20),
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(20),
 
-  STRIPE_SECRET_KEY: z.string().startsWith("sk_").optional(),
-  STRIPE_WEBHOOK_SECRET: z.string().startsWith("whsec_").optional(),
-  STRIPE_PRICE_PRO_MONTH: z.string().startsWith("price_").optional(),
-  STRIPE_PRICE_PRO_YEAR: z.string().startsWith("price_").optional(),
+  PAYTECH_API_KEY: z.string().min(10).optional(),
+  PAYTECH_API_SECRET: z.string().min(10).optional(),
+  // « test » tant que le compte PayTech n'est pas activé en production, puis « prod ».
+  PAYTECH_ENV: z.enum(["test", "prod"]).default("test"),
 
   AI_BASE_URL: z.string().url().default("https://api.groq.com/openai/v1"),
   AI_API_KEY: z.string().min(10).optional(),
@@ -38,7 +38,8 @@ let cached: Env | null = null;
 
 export function env(): Env {
   if (cached) return cached;
-  const parsed = schema.safeParse(process.env);
+  // GROQ_API_KEY est accepté comme nom alternatif de AI_API_KEY.
+  const parsed = schema.safeParse({ ...process.env, AI_API_KEY: process.env.AI_API_KEY || process.env.GROQ_API_KEY });
   if (!parsed.success) {
     // On liste les NOMS de variables en défaut, jamais leurs valeurs.
     const names = parsed.error.issues.map((i) => i.path.join(".")).join(", ");

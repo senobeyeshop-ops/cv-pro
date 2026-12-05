@@ -7,7 +7,7 @@ import { createServerClient } from "@supabase/ssr";
  *  - bloque /app et /admin sans session (règle 5 ; la vraie vérification est refaite côté serveur)
  *  - n'accepte les écritures sur /api que depuis ton domaine (règle 13 : CORS limité à ton domaine)
  */
-const MACHINE_ROUTES = ["/api/stripe/webhook", "/api/jobs/run"]; // signées autrement (Stripe / CRON_SECRET)
+const MACHINE_ROUTES = ["/api/paytech/ipn", "/api/jobs/run"]; // signées autrement (PayTech / CRON_SECRET)
 
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;

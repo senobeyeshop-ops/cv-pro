@@ -1,19 +1,20 @@
 import "server-only";
-import { requireEnv } from "@/lib/env";
 import { supabaseAdmin } from "@/lib/supabase/server";
 
 /**
  * Règle sécurité 14 : les prix et les droits sont décidés ici, côté serveur.
- * Le navigateur envoie seulement « mensuel » ou « annuel » ; jamais un montant ni un price_id.
+ * Le navigateur envoie seulement « mensuel » ou « annuel » ; jamais un montant.
  */
 export const PLANS = {
   free: { applicationsPerMonth: 3, aiCapMicroEur: 2_000_000 },
   pro: { applicationsPerMonth: 200, aiCapMicroEur: 60_000_000 },
 } as const;
 
-export function stripePriceFor(interval: "month" | "year") {
-  return interval === "month" ? requireEnv("STRIPE_PRICE_PRO_MONTH") : requireEnv("STRIPE_PRICE_PRO_YEAR");
-}
+/** Prix Pro en FCFA (XOF), adaptés au pouvoir d'achat ouest-africain. L'annuel offre 2 mois. */
+export const PRO_OFFERS = {
+  month: { priceXof: 3_000, label: "CV Pro — abonnement mensuel" },
+  year: { priceXof: 30_000, label: "CV Pro — abonnement annuel" },
+} as const;
 
 export async function planOf(userId: string): Promise<keyof typeof PLANS> {
   const { data } = await supabaseAdmin()
