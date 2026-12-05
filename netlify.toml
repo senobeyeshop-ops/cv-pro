@@ -23,5 +23,9 @@
   [headers.values]
     Strict-Transport-Security = "max-age=63072000; includeSubDomains; preload"
 
+# Adaptateur Next.js de Netlify : génère la fonction serveur qui sert les pages et l'API.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+
 [functions]
   node_bundler = "esbuild"
