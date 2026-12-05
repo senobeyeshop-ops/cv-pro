@@ -62,6 +62,6 @@ nav.top a { text-decoration: none; }
   body.printing-cv { -webkit-print-color-adjust: exact; print-color-adjust: exact; background: #fff; }
   body.printing-cv * { visibility: hidden; }
   body.printing-cv #cv-print, body.printing-cv #cv-print * { visibility: visible; }
-  body.printing-cv .cv-preview-box, body.printing-cv .cv-preview-clip { position: static !important; height: auto !important; overflow: visible !important; padding: 0 !important; background: none !important; }
+  body.printing-cv .cv-preview-box, body.printing-cv .cv-preview-clip { position: static !important; height: auto !important; width: auto !important; margin: 0 !important; overflow: visible !important; padding: 0 !important; background: none !important; }
   body.printing-cv #cv-print { position: absolute; left: 0; top: 0; transform: none !important; box-shadow: none !important; }
 }
