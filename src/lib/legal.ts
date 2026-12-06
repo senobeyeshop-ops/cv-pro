@@ -5,9 +5,9 @@
 export const LEGAL = {
   service: "Jaar Jaarou Pro",
   operator: "O.B.E.Y.E, entreprise individuelle de Mbaye Gueye",
-  registration: "[RCCM et NINEA]",
+  registration: "[SN-DKR-2010-A-5369 et 004200797 2Y1]",
   address: "YF 282 Yoff Layène, Dakar, Sénégal",
-  email: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "[adresse email de contact]",
+  email: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "[contact@liggeey.org]",
   cdpReceipt: "[n° de récépissé CDP]",
   version: "2026-12",
   effective: "5 décembre 2026",
