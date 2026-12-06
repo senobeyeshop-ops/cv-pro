@@ -3,6 +3,7 @@ import { Providers } from "@/components/Providers";
 import { requireUserPage } from "@/lib/auth";
 import { signOutEverywhere } from "@/app/connexion/actions";
 import { SiteFooter } from "@/components/SiteFooter";
+import { Logo } from "@/components/Logo";
 
 // Espace connecté : rendu côté serveur à chaque requête (données privées, jamais mises en cache par le CDN).
 export default async function AppLayout({
@@ -14,7 +15,9 @@ export default async function AppLayout({
   return (
     <Providers>
       <nav className="top">
-        <strong>CVMove clone</strong>
+        <Link href="/app/offres" aria-label="Jaar Jaarou Pro, accueil" style={{ display: "inline-flex" }}>
+          <Logo size={34} />
+        </Link>
         <Link href="/app/offres">Mes offres</Link>
         <Link href="/app/candidatures">Candidatures</Link>
         <Link href="/app/cv">Mon CV</Link>

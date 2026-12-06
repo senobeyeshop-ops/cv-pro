@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import hero from "../../public/images/hero.webp";
 import { SiteFooter } from "@/components/SiteFooter";
+import { Logo } from "@/components/Logo";
 
 // Perf 20 : page générée au build (statique) — elle arrive déjà remplie, servie par le CDN.
 export const dynamic = "force-static";
@@ -25,7 +26,9 @@ export default function Home() {
   return (
     <main>
       <nav className="top">
-        <strong>CVMove clone</strong>
+        <Link href="/" aria-label="Jaar Jaarou Pro, accueil" style={{ display: "inline-flex" }}>
+          <Logo size={36} tagline />
+        </Link>
         <span style={{ flex: 1 }} />
         <Link href="/connexion">Connexion</Link>
         <Link className="btn" href="/connexion?inscription=1">

@@ -4,7 +4,8 @@
   --muted: #5b6170;
   --card: #ffffff;
   --line: #e3e1db;
-  --brand: #2b5cff;
+  --brand: #137558;
+  --brand-light: #20c997;
   --ok: #1f9d63;
   --warn: #c98a00;
   --radius: 14px;
@@ -29,9 +30,9 @@ button, input, select, textarea { font: inherit; }
 .success { color: var(--ok); }
 nav.top { display: flex; gap: 16px; align-items: center; padding: 14px 24px; border-bottom: 1px solid var(--line); background: #fff; }
 nav.top a { text-decoration: none; }
-.badge { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: #eef1ff; }
-.badge.excellente { background: #e3f6ec; color: var(--ok); }
-.badge.bonne { background: #eef1ff; color: var(--brand); }
+.badge { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: #e6f7f1; }
+.badge.excellente { background: var(--brand); color: #fff; }
+.badge.bonne { background: #e6f7f1; color: var(--brand); }
 .badge.moyenne { background: #fff4d6; color: var(--warn); }
 .prose { white-space: pre-wrap; }
 

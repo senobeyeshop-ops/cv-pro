@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AuthForms } from "./AuthForms";
+import { Logo } from "@/components/Logo";
 
 export const metadata = { title: "Connexion" };
 
@@ -11,6 +12,9 @@ export default async function ConnexionPage({
   const sp = await searchParams;
   return (
     <main className="container" style={{ maxWidth: 440 }}>
+      <Link href="/" aria-label="Jaar Jaarou Pro, accueil" style={{ display: "flex", justifyContent: "center", margin: "16px 0 8px" }}>
+        <Logo size={64} stacked tagline />
+      </Link>
       <h1>{sp.inscription ? "Créer un compte" : "Connexion"}</h1>
       {sp.erreur && (
         <p className="error">

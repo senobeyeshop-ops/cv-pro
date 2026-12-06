@@ -29,7 +29,7 @@ const schema = z.object({
   ADZUNA_APP_KEY: z.string().optional(),
 
   RESEND_API_KEY: z.string().startsWith("re_").optional(),
-  EMAIL_FROM: z.string().default("CVMove clone <no-reply@example.org>"),
+  EMAIL_FROM: z.string().default("Jaar Jaarou Pro <no-reply@example.org>"),
 
   CRON_SECRET: z.string().min(32).optional(),
 });

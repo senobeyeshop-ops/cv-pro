@@ -15,12 +15,16 @@ const inter = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Ton prochain poste, candidature par candidature",
+  title: {
+    default: "Jaar Jaarou Pro — ton prochain poste, candidature par candidature",
+    template: "%s · Jaar Jaarou Pro",
+  },
+  applicationName: "Jaar Jaarou Pro",
   description: "Les offres où tu as une vraie chance, un CV et une lettre adaptés à chacune, et la préparation à l'entretien.",
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#f6f4ef" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#137558" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

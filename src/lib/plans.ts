@@ -12,8 +12,8 @@ export const PLANS = {
 
 /** Prix Pro en FCFA (XOF), adaptés au pouvoir d'achat ouest-africain. L'annuel offre 2 mois. */
 export const PRO_OFFERS = {
-  month: { priceXof: 2_000, label: "CV Pro — abonnement mensuel" },
-  year: { priceXof: 20_000, label: "CV Pro — abonnement annuel" },
+  month: { priceXof: 2_000, label: "Jaar Jaarou Pro — abonnement mensuel" },
+  year: { priceXof: 20_000, label: "Jaar Jaarou Pro — abonnement annuel" },
 } as const;
 
 export async function planOf(userId: string): Promise<keyof typeof PLANS> {
