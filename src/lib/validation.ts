@@ -26,7 +26,7 @@ export const generateSchema = z.object({ kind: z.enum(["cv", "lettre", "entretie
 export const applicationStatusSchema = z.object({
   status: z.enum(["draft", "ready", "sent", "interview", "rejected", "offer"]),
 });
-export const checkoutSchema = z.object({ interval: z.enum(["month", "year"]) });
+export const checkoutSchema = z.object({ interval: z.enum(["month", "quarter", "semester", "year"]) });
 export const deleteAccountSchema = z.object({ confirm: z.literal("SUPPRIMER") });
 export const uuidParam = z.string().uuid();
 export const searchPrefsSchema = z.object({

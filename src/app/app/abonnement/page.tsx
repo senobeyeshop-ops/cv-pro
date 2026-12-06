@@ -1,7 +1,13 @@
 import { requireUserPage } from "@/lib/auth";
 import { supabaseServer } from "@/lib/supabase/server";
 import { PlanButton } from "./BillingButtons";
-import { PLANS, PRO_OFFERS, TEMPLATE_OFFERS } from "@/lib/plans";
+import {
+  PLANS,
+  PRO_INTERVALS,
+  PRO_OFFERS,
+  TEMPLATE_OFFERS,
+  type ProInterval,
+} from "@/lib/plans";
 
 const fcfa = (n: number) => `${n.toLocaleString("fr-FR")} FCFA`;
 
@@ -69,8 +75,27 @@ export default async function AbonnementPage({
     ["active", "trialing", "past_due"].includes(sub.status) &&
     (!sub.current_period_end || new Date(sub.current_period_end) > new Date());
   const monthly = PRO_OFFERS.month.priceXof;
-  const yearly = PRO_OFFERS.year.priceXof;
-  const freeMonths = Math.round((monthly * 12 - yearly) / monthly);
+  const extendLabel: Record<ProInterval, string> = {
+    month: "Prolonger d'un mois",
+    quarter: "Prolonger de 3 mois",
+    semester: "Prolonger de 6 mois",
+    year: "Prolonger d'un an",
+  };
+  const extras: Record<ProInterval, string[]> = {
+    month: PRO,
+    quarter: [
+      "Tout ce que comprend le Pro mensuel",
+      "Le temps d'une recherche d'emploi complète",
+    ],
+    semester: [
+      "Tout ce que comprend le Pro mensuel",
+      "Idéal pour une recherche longue ou une reconversion",
+    ],
+    year: [
+      "Tout ce que comprend le Pro mensuel",
+      "Un an de tranquillité, sans penser à renouveler",
+    ],
+  };
 
   return (
     <main className="container stack" style={{ maxWidth: 1040 }}>
@@ -105,43 +130,63 @@ export default async function AbonnementPage({
           {!isPro && <span className="plan-current">Ton plan actuel</span>}
         </section>
 
-        <section className="card stack plan-card">
-          <h2 className="plan-name">Pro mensuel</h2>
-          <p className="plan-price">
-            {fcfa(monthly)} <span className="muted">/ mois</span>
-          </p>
-          <Features items={PRO} />
-          <PlanButton
-            interval="month"
-            label={isPro ? "Prolonger d'un mois" : "Passer Pro mensuel"}
-          />
-        </section>
-
-        <section className="card stack plan-card plan-best">
-          <span className="plan-badge">Le plus avantageux</span>
-          <h2 className="plan-name">Pro annuel</h2>
-          <p className="plan-price">
-            {fcfa(yearly)} <span className="muted">/ an</span>
-          </p>
-          <p className="muted" style={{ margin: 0 }}>
-            Soit {fcfa(Math.round(yearly / 12))} par mois : {freeMonths} mois
-            offerts
-          </p>
-          <Features
-            items={[
-              "Tout ce que comprend le Pro mensuel",
-              `${freeMonths} mois offerts par rapport au mensuel`,
-              "Un an de tranquillité, sans penser à renouveler",
-            ]}
-          />
-          <PlanButton
-            interval="year"
-            label={isPro ? "Prolonger d'un an" : "Passer Pro annuel"}
-            primary
-          />
-        </section>
+        {PRO_INTERVALS.map((key) => {
+          const o = PRO_OFFERS[key];
+          const perMonth = Math.round(o.priceXof / o.months);
+          const saved = monthly * o.months - o.priceXof;
+          const best = key === "year";
+          return (
+            <section
+              key={key}
+              className={`card stack plan-card${best ? " plan-best" : ""}`}
+            >
+              {best && <span className="plan-badge">Le plus avantageux</span>}
+              <h2 className="plan-name">{o.name}</h2>
+              <p className="plan-price">
+                {fcfa(o.priceXof)}{" "}
+                <span className="muted">
+                  {o.months === 1
+                    ? "/ mois"
+                    : o.months === 12
+                      ? "/ an"
+                      : `/ ${o.months} mois`}
+                </span>
+              </p>
+              {o.months > 1 && (
+                <p className="muted" style={{ margin: 0 }}>
+                  Soit {fcfa(perMonth)} par mois
+                  {saved > 0 && (
+                    <>
+                      {" "}
+                      :{" "}
+                      {best
+                        ? `${Math.round(saved / monthly)} mois offerts`
+                        : `${fcfa(saved)} économisés`}
+                    </>
+                  )}
+                </p>
+              )}
+              <Features
+                items={
+                  o.months > 1 && saved > 0
+                    ? [
+                        ...extras[key],
+                        best
+                          ? `${Math.round(saved / monthly)} mois offerts par rapport au mensuel`
+                          : `${fcfa(saved)} de moins qu'en mensuel`,
+                      ]
+                    : extras[key]
+                }
+              />
+              <PlanButton
+                interval={key}
+                label={isPro ? extendLabel[key] : `Passer ${o.name}`}
+                primary={best}
+              />
+            </section>
+          );
+        })}
       </div>
-
       <p className="muted" style={{ margin: 0 }}>
         Paiement par Wave, Orange Money, Free Money ou carte bancaire via
         PayTech. Un paiement en cours d&apos;abonnement prolonge ta date de fin,

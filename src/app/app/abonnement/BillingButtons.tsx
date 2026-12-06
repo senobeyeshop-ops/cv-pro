@@ -2,7 +2,7 @@
 import { useState } from "react";
 
 /**
- * Bouton de paiement d'une formule Pro. Le navigateur n'envoie que « mensuel » ou « annuel » :
+ * Bouton de paiement d'une formule Pro. Le navigateur n'envoie que la durée choisie :
  * le prix est fixé côté serveur. PayTech : paiement unique, sans renouvellement automatique.
  */
 export function PlanButton({
@@ -10,7 +10,7 @@ export function PlanButton({
   label,
   primary,
 }: {
-  interval: "month" | "year";
+  interval: "month" | "quarter" | "semester" | "year";
   label: string;
   primary?: boolean;
 }) {
