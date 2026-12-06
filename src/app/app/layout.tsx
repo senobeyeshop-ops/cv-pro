@@ -18,9 +18,9 @@ export default async function AppLayout({
         <Link href="/app/offres" aria-label="Jaar Jaarou Pro, accueil" style={{ display: "inline-flex" }}>
           <Logo size={34} />
         </Link>
+        <Link href="/app/cv">Mon CV</Link>
         <Link href="/app/offres">Mes offres</Link>
         <Link href="/app/candidatures">Candidatures</Link>
-        <Link href="/app/cv">Mon CV</Link>
         <Link href="/app/abonnement">Abonnement</Link>
         <span style={{ flex: 1 }} />
         {user.role === "admin" && <Link href="/admin">Admin</Link>}
