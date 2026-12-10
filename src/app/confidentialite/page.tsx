@@ -4,7 +4,12 @@ import { SiteFooter } from "@/components/SiteFooter";
 
 // Page statique, servie par le CDN
 export const dynamic = "force-static";
-export const metadata = { title: "Politique de confidentialité" };
+export const metadata = {
+  title: "Politique de confidentialité",
+  description:
+    "Comment Jaar Jaarou Pro collecte, utilise et protège tes données (CV, parcours, candidatures), et comment les consulter ou les supprimer.",
+  alternates: { canonical: "/confidentialite" },
+};
 
 const SECTIONS = [
   ["responsable", "Qui est responsable de vos données"],
