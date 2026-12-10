@@ -3,9 +3,47 @@ import Link from "next/link";
 import hero from "../../public/images/hero.webp";
 import { SiteFooter } from "@/components/SiteFooter";
 import { Logo } from "@/components/Logo";
+import { JsonLd } from "@/components/JsonLd";
+import { SITE_URL, SITE_NAME, AREA_SERVED } from "@/lib/site";
 
 // Perf 20 : page générée au build (statique) — elle arrive déjà remplie, servie par le CDN.
 export const dynamic = "force-static";
+
+export const metadata = { alternates: { canonical: "/" } };
+
+// Données structurées : qui édite le site, le site lui-même et l'outil (gratuit pour commencer).
+const JSON_LD = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organisation`,
+      name: SITE_NAME,
+      url: `${SITE_URL}/`,
+      areaServed: AREA_SERVED,
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#site`,
+      name: SITE_NAME,
+      url: `${SITE_URL}/`,
+      inLanguage: "fr",
+      publisher: { "@id": `${SITE_URL}/#organisation` },
+    },
+    {
+      "@type": "WebApplication",
+      name: SITE_NAME,
+      url: `${SITE_URL}/`,
+      applicationCategory: "BusinessApplication",
+      operatingSystem: "Web",
+      inLanguage: "fr",
+      description:
+        "Chaque jour, les nouvelles offres d'emploi sont comparées à ton parcours et classées. CV et lettre réécrits pour l'offre visée, et préparation à l'entretien.",
+      offers: { "@type": "Offer", price: "0", priceCurrency: "XOF" },
+      publisher: { "@id": `${SITE_URL}/#organisation` },
+    },
+  ],
+};
 
 const STEPS = [
   {
@@ -86,7 +124,20 @@ export default function Home() {
           style={{ width: "100%", height: "auto", opacity: 0.6 }}
         />
       </section>
+      <section className="container">
+        <div className="card stack">
+          <h2 style={{ fontSize: 20, margin: 0 }}>Besoin d&apos;un modèle pour commencer ?</h2>
+          <p className="muted" style={{ margin: 0 }}>
+            Trois exemples de lettre de motivation simple et courte (emploi,
+            stage, première expérience), à adapter à ton offre.
+          </p>
+          <p style={{ margin: 0 }}>
+            <Link href="/lettre-de-motivation">Voir les exemples de lettre de motivation</Link>
+          </p>
+        </div>
+      </section>
       <SiteFooter />
+      <JsonLd data={JSON_LD} />
     </main>
   );
 }

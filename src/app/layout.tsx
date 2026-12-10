@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { WebVitals } from "@/components/WebVitals";
 import { ThirdPartyScripts } from "@/components/ThirdPartyScripts";
+import { SITE_URL, SITE_NAME } from "@/lib/site";
 import "./globals.css";
 
 // Perf 29 : police auto-hébergée, 2 graisses seulement, en WOFF2 (préchargée, sans requête vers Google)
@@ -14,14 +15,25 @@ const inter = localFont({
   display: "swap",
 });
 
+const DESCRIPTION =
+  "Chaque jour, les offres d'emploi au Sénégal et en zone UEMOA classées selon ton parcours, avec CV et lettre adaptés et préparation à l'entretien.";
+
 export const metadata: Metadata = {
   title: {
-    default: "Jaar Jaarou Pro — ton prochain poste, candidature par candidature",
+    default: "Jaar Jaarou Pro : trouver un emploi au Sénégal plus vite",
     template: "%s · Jaar Jaarou Pro",
   },
-  applicationName: "Jaar Jaarou Pro",
-  description: "Les offres où tu as une vraie chance, un CV et une lettre adaptés à chacune, et la préparation à l'entretien.",
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+  applicationName: SITE_NAME,
+  description: DESCRIPTION,
+  // Toutes les URL relatives (canonical, Open Graph) sont résolues sur l'adresse publique du site.
+  metadataBase: new URL(SITE_URL),
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    locale: "fr_SN",
+    // Pas de titre ici : chaque page partage son propre <title> (repris par WhatsApp, LinkedIn…).
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#137558" };

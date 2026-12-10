@@ -2,7 +2,8 @@ import Link from "next/link";
 import { AuthForms } from "./AuthForms";
 import { Logo } from "@/components/Logo";
 
-export const metadata = { title: "Connexion" };
+// Page de connexion : utile aux membres, sans intérêt dans les résultats de recherche.
+export const metadata = { title: "Connexion", robots: { index: false, follow: true } };
 
 export default async function ConnexionPage({
   searchParams,
