@@ -134,7 +134,17 @@ export default async function AbonnementPage({
           const o = PRO_OFFERS[key];
           const perMonth = Math.round(o.priceXof / o.months);
           const saved = monthly * o.months - o.priceXof;
-          const best = key === "year";
+          // Badge sur la formule au prix mensuel le plus bas (la plus longue en cas d'égalité).
+          const best =
+            key ===
+            [...PRO_INTERVALS].sort(
+              (a, b) =>
+                PRO_OFFERS[a].priceXof / PRO_OFFERS[a].months -
+                  PRO_OFFERS[b].priceXof / PRO_OFFERS[b].months ||
+                PRO_OFFERS[b].months - PRO_OFFERS[a].months,
+            )[0];
+          const freeMonths = saved % monthly === 0 ? saved / monthly : 0;
+          const freeLabel = `${freeMonths} mois offert${freeMonths > 1 ? "s" : ""}`;
           return (
             <section
               key={key}
@@ -159,8 +169,8 @@ export default async function AbonnementPage({
                     <>
                       {" "}
                       :{" "}
-                      {best
-                        ? `${Math.round(saved / monthly)} mois offerts`
+                      {freeMonths > 0
+                        ? freeLabel
                         : `${fcfa(saved)} économisés`}
                     </>
                   )}
@@ -171,8 +181,8 @@ export default async function AbonnementPage({
                   o.months > 1 && saved > 0
                     ? [
                         ...extras[key],
-                        best
-                          ? `${Math.round(saved / monthly)} mois offerts par rapport au mensuel`
+                        freeMonths > 0
+                          ? `${freeLabel} par rapport au mensuel`
                           : `${fcfa(saved)} de moins qu'en mensuel`,
                       ]
                     : extras[key]

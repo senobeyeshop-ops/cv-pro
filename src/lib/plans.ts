@@ -12,14 +12,14 @@ export const PLANS = {
 
 /**
  * Prix Pro en FCFA (XOF), adaptés au pouvoir d'achat ouest-africain.
- * Plus la durée est longue, moins le mois coûte cher ; l'annuel offre 2 mois.
+ * Tarifs : 1 000 / mois, 2 000 / 3 mois, 4 000 / 6 mois, 10 000 / an.
  * La durée accordée après paiement est décidée en base (apply_paytech_payment), d'après la clé.
  */
 export const PRO_OFFERS = {
-  month: { months: 1, priceXof: 2_000, name: "Pro mensuel", label: "Jaar Jaarou Pro — abonnement mensuel" },
-  quarter: { months: 3, priceXof: 5_500, name: "Pro 3 mois", label: "Jaar Jaarou Pro — abonnement 3 mois" },
-  semester: { months: 6, priceXof: 10_500, name: "Pro 6 mois", label: "Jaar Jaarou Pro — abonnement 6 mois" },
-  year: { months: 12, priceXof: 20_000, name: "Pro annuel", label: "Jaar Jaarou Pro — abonnement annuel" },
+  month: { months: 1, priceXof: 1_000, name: "Pro mensuel", label: "Jaar Jaarou Pro — abonnement mensuel" },
+  quarter: { months: 3, priceXof: 2_000, name: "Pro 3 mois", label: "Jaar Jaarou Pro — abonnement 3 mois" },
+  semester: { months: 6, priceXof: 4_000, name: "Pro 6 mois", label: "Jaar Jaarou Pro — abonnement 6 mois" },
+  year: { months: 12, priceXof: 10_000, name: "Pro annuel", label: "Jaar Jaarou Pro — abonnement annuel" },
 } as const;
 
 export type ProInterval = keyof typeof PRO_OFFERS;
