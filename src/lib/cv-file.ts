@@ -41,6 +41,14 @@ export function safeFileName(name: string) {
 /** Extraction du texte (exécutée dans un job, pas pendant l'upload). */
 export async function extractCvText(bytes: Uint8Array, mime: string): Promise<string> {
   if (mime === TYPES.pdf.mime) {
+    // Lecture selon la mise en page, pour que chaque date reste à côté de son poste.
+    try {
+      const { extractPdfLayoutText } = await import("@/lib/pdf-layout");
+      const text = await extractPdfLayoutText(bytes.slice());
+      if (text.trim().length > 50) return text.slice(0, 50_000);
+    } catch {
+      // repli sur l'extraction simple ci-dessous
+    }
     const { extractText, getDocumentProxy } = await import("unpdf");
     const pdf = await getDocumentProxy(bytes);
     const { text } = await extractText(pdf, { mergePages: true });
