@@ -54,10 +54,10 @@ export function promptCvStructured(offer: Offer, cvText: string) {
     '"formations":[{"diplome":"","etablissement":"","annee":""}],"competences":[""],"logiciels":[""],' +
     '"langues":[{"langue":"","niveau":""}],"extras":[""]}. ' +
     "« titre » : l'intitulé visé, proche de celui de l'annonce si le parcours le justifie. « profil » : 3 phrases au plus, orientées vers l'annonce. " +
-    "« experiences » : de la plus récente à la plus ancienne (d'après les dates du CV), 2 à 5 « points » par poste, verbes d'action, mots-clés de l'annonce quand le CV les justifie ; « debut » et « fin » sont les années (ou mois et années) du CV pour ce poste, « fin » vaut « aujourd'hui » seulement si le CV l'indique. " +
+    "« experiences » : de la plus récente à la plus ancienne (d'après les dates du CV), « points » : uniquement les missions écrites dans le CV pour ce poste, reformulées avec des verbes d'action et les mots-clés de l'annonce quand le CV les justifie ; n'ajoute jamais une mission, un résultat ou une responsabilité absente du CV, même pour compléter (s'il y a 2 missions, garde 2 points) ; « debut » et « fin » sont les années (ou mois et années) du CV pour ce poste, « fin » vaut « aujourd'hui » seulement si le CV l'indique. " +
     "« formations » : « annee » reprend la période ou l'année du CV pour ce diplôme ; si une même période couvre plusieurs diplômes, garde-la telle quelle sans inventer d'année pour chacun. " +
-    "« logiciels » et « langues » : uniquement ceux cités dans le CV ; laisse « niveau » vide si le CV ne le précise pas. " +
-    "« competences » : 6 à 10 compétences métier ; « logiciels » : outils cités dans le CV ; « extras » : certifications, engagements ou bénévolat présents dans le CV. " +
+    "« logiciels » : uniquement des noms de logiciels cités dans le CV (pas d'employeur, pas de norme comptable) ; « langues » : uniquement celles citées dans le CV ; laisse « niveau » vide si le CV ne le précise pas. " +
+    "« competences » : 6 à 10 compétences métier ; « logiciels » : outils cités dans le CV ; « extras » : certifications, engagements ou bénévolat présents dans le CV (jamais un élément déjà cité ailleurs). " +
     "Laisse une chaîne vide ou une liste vide pour toute information absente. Pas de Markdown, pas d'image, pas de texte hors du JSON. " +
     DATES +
     `Règles du pays : ${rules} ${SAFETY}`;
