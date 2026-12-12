@@ -52,6 +52,12 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
         throw new HttpError(502, "Le service de génération ne répond pas. Réessaie.");
       }
       const cv = cvDataSchema.parse(raw);
+      // Un employeur n'est jamais un logiciel (l'IA confond parfois les colonnes du CV).
+      const employers = cv.experiences.map((e) => e.entreprise.toLowerCase()).filter(Boolean);
+      cv.logiciels = cv.logiciels.filter((l) => {
+        const name = l.trim().toLowerCase();
+        return name && !employers.some((e) => e === name || e.startsWith(`${name} `) || e.startsWith(`${name} (`));
+      });
       if (!cv.nom && !cv.experiences.length) throw new HttpError(502, "La génération a échoué. Réessaie.");
       const previous = parseStoredCv(app.adapted_cv); // garde le modèle et la couleur déjà choisis
       const stored: StoredCv = { v: 1, template: previous?.template ?? "ats", accent: previous?.accent ?? null, cv };
