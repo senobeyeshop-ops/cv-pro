@@ -254,7 +254,7 @@ export default async function AbonnementPage({
                 <PlanButton
                   interval={key}
                   label={isPro ? extendLabel[key] : `Passer ${o.name}`}
-                  primary={best}
+                  primary
                 />
               </section>
             );
