@@ -25,6 +25,7 @@ export async function GET() {
       templates,
       subscription,
       ai,
+      paymentRequests,
     ] = await Promise.all([
       db.auth.admin.getUserById(user.id),
       db
@@ -71,6 +72,11 @@ export async function GET() {
         .select("feature,input_tokens,output_tokens,created_at")
         .eq("user_id", user.id)
         .limit(5000),
+      db
+        .from("payment_requests")
+        .select("billing_interval,amount_xof,method,phone,reference,status,rejection_reason,pro_until,created_at,reviewed_at")
+        .eq("user_id", user.id)
+        .limit(500),
     ]);
 
     const body = {
@@ -99,6 +105,7 @@ export async function GET() {
       offres_proposees: matches.data ?? [],
       abonnement: subscription.data,
       paiements: payments.data ?? [],
+      paiements_declares: paymentRequests.data ?? [],
       modeles_achetes: templates.data ?? [],
       utilisation_ia: ai.data ?? [],
     };

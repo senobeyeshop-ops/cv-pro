@@ -16,6 +16,8 @@ import {
 import { keywords, scoreOffer } from "@/lib/matching";
 import { sendEmail, type EmailTemplate } from "@/lib/email";
 import { log } from "@/lib/log";
+import { PRO_OFFERS, type ProInterval } from "@/lib/plans";
+import { PAYMENT_METHOD_LABELS, type ManualMethod } from "@/lib/payment-provider";
 
 /**
  * Perf 7 : les tâches lentes (parsing, IA de fond, synchro des offres, emails) passent par une file.
@@ -301,6 +303,22 @@ const handlers: Record<JobKind, (p: Record<string, string>) => Promise<void>> =
     },
 
     async send_email({ userId, template, ...extra }) {
+      // Alerte admin : nouvelle déclaration de paiement manuel (le payload ne contient que l'id).
+      if (template === "admin_payment_request") {
+        const { data: req } = await supabaseAdmin()
+          .from("payment_requests")
+          .select("billing_interval,amount_xof,method,status")
+          .eq("id", extra.requestId)
+          .maybeSingle<{ billing_interval: ProInterval; amount_xof: number; method: ManualMethod; status: string }>();
+        if (!req || req.status !== "pending") return;
+        await sendEmail(env().ADMIN_NOTIFY_EMAIL, "admin_payment_request", {
+          offer: PRO_OFFERS[req.billing_interval]?.name ?? req.billing_interval,
+          amount: `${req.amount_xof.toLocaleString("fr-FR")} FCFA`,
+          method: PAYMENT_METHOD_LABELS[req.method] ?? req.method,
+          site: env().NEXT_PUBLIC_SITE_URL,
+        });
+        return;
+      }
       const { data, error } =
         await supabaseAdmin().auth.admin.getUserById(userId);
       if (error || !data.user?.email) return;

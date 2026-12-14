@@ -38,3 +38,28 @@ export const templateCheckoutSchema = z.object({
   template: z.string().regex(/^[a-z]{2,20}$/).optional(),
   applicationId: z.string().uuid().optional(),
 });
+
+/** Déclaration d'un paiement manuel Wave / Orange Money. Le montant n'est jamais lu : il est fixé par la formule. */
+export const paymentRequestSchema = z.object({
+  interval: z.enum(["month", "quarter", "semester", "year"]),
+  method: z.enum(["wave", "orange_money"], { error: "Choisis le moyen de paiement utilisé." }),
+  phone: z
+    .string({ error: "Indique le numéro de téléphone utilisé pour payer." })
+    .transform((v) => v.replace(/[\s.\-()]/g, ""))
+    .pipe(z.string().regex(/^\+?[0-9]{8,15}$/, "Numéro de téléphone invalide (ex. 77 123 45 67).")),
+  reference: z
+    .string({ error: "La référence de la transaction est obligatoire." })
+    .transform((v) => v.replace(/\s+/g, ""))
+    .pipe(
+      z
+        .string()
+        .min(4, "La référence de la transaction est obligatoire (4 caractères minimum).")
+        .max(64, "Référence trop longue.")
+        .regex(/^[A-Za-z0-9._/-]+$/, "Référence invalide : lettres, chiffres et . _ / - uniquement."),
+    ),
+});
+export const adminDecisionSchema = z.object({ id: z.string().uuid() });
+export const adminRejectSchema = z.object({
+  id: z.string().uuid(),
+  reason: z.string().trim().min(3, "Indique un motif (3 caractères minimum).").max(300, "Motif trop long (300 caractères maximum)."),
+});

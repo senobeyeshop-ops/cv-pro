@@ -79,6 +79,27 @@ nav.top a { text-decoration: none; }
 .plan-features li { display: flex; gap: 8px; align-items: flex-start; }
 .plan-features svg { flex-shrink: 0; margin-top: 3px; color: var(--brand); }
 .plan-current { font-weight: 600; color: var(--muted, #555); }
+.pay-status { border-left: 4px solid var(--warn); background: #fffaf0; }
+.pay-status.ok { border-left-color: var(--ok); background: #f1faf5; }
+.pay-status.ko { border-left-color: #b42318; background: #fef3f2; }
+
+/* Fenêtre de paiement manuel (Wave / Orange Money) */
+.pay-dialog { width: min(680px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow: auto; border: 0; border-radius: var(--radius); padding: 24px; background: var(--card); color: var(--fg); box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+.pay-dialog::backdrop { background: rgba(22,24,29,.55); }
+.pay-close { border: 0; background: transparent; font-size: 28px; line-height: 1; cursor: pointer; color: var(--muted); padding: 0 4px; }
+.pay-amount { margin: 0; font-size: 18px; padding: 12px 14px; border-radius: 10px; background: #f1faf5; border: 1px solid #cdeedd; }
+.pay-amount strong { font-size: 22px; }
+.pay-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.pay-option { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; padding: 16px; border: 1px solid var(--line); border-radius: 12px; }
+.pay-btn { width: 100%; justify-content: center; font-weight: 600; }
+.pay-wave { background: #1dc3f2; color: #0b1f3a; }
+.pay-orange { background: #ff7900; color: #111; }
+.pay-qr { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 6px; }
+.pay-qr-hint { font-size: 13px; }
+.pay-methods { display: flex; gap: 18px; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; margin: 0; }
+.pay-methods legend { padding: 0 6px; }
+.pay-methods label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+@media (max-width: 560px) { .pay-qr, .pay-qr-hint { display: none; } }
 
 /* Pages légales et « Mes données » */
 .legal h2 { margin: 12px 0 0; font-size: 20px; }
