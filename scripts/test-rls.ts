@@ -140,6 +140,18 @@ async function main() {
   const spend = await db.query(`select public.ai_spend_microeur($1, now() - interval '30 days') as s`, [a]);
   check("Calcul des dépenses IA", Number(spend.rows[0].s) === 1500);
 
+  // --- Paiements manuels Wave / Orange Money
+  const insReq = `insert into public.payment_requests (billing_interval, method, phone, reference) values ($1, 'wave', '771234567', $2) returning id, amount_xof, status`;
+  const reqA = await as("authenticated", a, insReq, ["semester", "T_TEST_A1"]);
+  check("A peut déclarer un paiement (montant fixé par la base)", !reqA.error && reqA.rows[0]?.amount_xof === 4000 && reqA.rows[0]?.status === "pending");
+  check("B ne voit pas la demande de A", (await as("authenticated", b, "select id from public.payment_requests")).rows.length === 0);
+  check("Référence déjà utilisée refusée", !!(await as("authenticated", b, insReq, ["month", "t_test_a1"])).error);
+  check("A ne peut pas choisir le montant", !!(await as("authenticated", a, "insert into public.payment_requests (billing_interval, method, phone, reference, amount_xof) values ('year', 'wave', '771234567', 'T_TEST_A2', 1)")).error);
+  check("A ne peut pas choisir le statut", !!(await as("authenticated", a, "insert into public.payment_requests (billing_interval, method, phone, reference, status) values ('year', 'wave', '771234567', 'T_TEST_A3', 'approved')")).error);
+  check("A ne peut pas valider sa demande", !!(await as("authenticated", a, "update public.payment_requests set status = 'approved'")).error);
+  check("A ne peut pas appeler approve_payment_request", !!(await as("authenticated", a, "select public.approve_payment_request($1, $2)", [reqA.rows[0]?.id, a])).error);
+  check("Un non-admin ne peut pas valider", (await db.query(`select public.approve_payment_request($1, $2) as r`, [reqA.rows[0]?.id, b])).rows[0].r === "forbidden");
+
   // --- Index utilisés pour la liste « Mes offres »
   await db.query("analyze");
   await db.query("set enable_seqscan = off");

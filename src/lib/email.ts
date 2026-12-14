@@ -20,6 +20,14 @@ const TEMPLATES = {
       `<p>Pour les garder, il suffit de te connecter avant cette date : <a href="${escapeHtml(p.site)}/connexion">${escapeHtml(p.site)}/connexion</a>.</p>` +
       `<p>Si tu ne souhaites plus utiliser le service, tu n'as rien à faire.</p>`,
   }),
+  admin_payment_request: (p: { offer: string; amount: string; method: string; site: string }) => ({
+    subject: `Paiement à vérifier : ${p.amount} via ${p.method}`,
+    html:
+      `<p>Nouvelle demande de paiement à vérifier : <strong>${escapeHtml(p.offer)}</strong>, ` +
+      `${escapeHtml(p.amount)} via ${escapeHtml(p.method)}.</p>` +
+      `<p>Vérifie la transaction dans ton application ${escapeHtml(p.method)}, puis valide ou refuse la demande : ` +
+      `<a href="${escapeHtml(p.site)}/admin/paiements">${escapeHtml(p.site)}/admin/paiements</a></p>`,
+  }),
   payment_failed: () => ({
     subject: "Paiement refusé",
     html: "<p>Ton dernier paiement n'est pas passé. Mets à jour ta carte depuis ton espace abonnement.</p>",

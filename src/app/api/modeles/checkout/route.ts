@@ -6,9 +6,10 @@ import { enforceRateLimit } from "@/lib/rate-limit";
 import { TEMPLATE_OFFERS } from "@/lib/plans";
 import { TEMPLATES, type TemplateId } from "@/lib/cv-model";
 import { ownedTemplates } from "@/lib/templates-access";
-import { requestPayment } from "@/lib/paytech";
+import { cancelPendingPayment, requestPayment } from "@/lib/paytech";
 import { env } from "@/lib/env";
 import { supabaseAdmin } from "@/lib/supabase/server";
+import { paymentProvider } from "@/lib/payment-provider";
 
 export const runtime = "nodejs";
 
@@ -22,6 +23,13 @@ export async function POST(req: Request) {
     const user = await requireUser();
     await enforceRateLimit("checkout", user.id);
     const body = templateCheckoutSchema.parse(await req.json());
+    // L'achat à l'unité passe par PayTech : désactivé tant que PAYMENT_PROVIDER n'est pas « paytech ».
+    if (paymentProvider() !== "paytech") {
+      throw new HttpError(
+        503,
+        "L'achat de modèles à l'unité est momentanément indisponible. Passe Pro depuis la page Abonnement (Wave ou Orange Money) pour débloquer tous les modèles.",
+      );
+    }
     const owned = await ownedTemplates(user.id);
 
     let ids: TemplateId[];
@@ -69,6 +77,9 @@ export async function POST(req: Request) {
       successUrl: `${back}?achat=ok`,
       cancelUrl: `${back}?achat=annule`,
       customField: { ref, product: body.product },
+    }).catch(async (err) => {
+      await cancelPendingPayment(ref);
+      throw err;
     });
     return NextResponse.json({ url });
   } catch (err) {

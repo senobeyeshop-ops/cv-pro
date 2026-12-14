@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { currentUser } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/server";
@@ -11,12 +12,13 @@ export default async function AdminPage() {
   if (!user || user.role !== "admin") notFound();
 
   const db = supabaseAdmin();
-  // Perf 16 : 4 requêtes indépendantes lancées en parallèle
-  const [users, spend, dead, vitals] = await Promise.all([
+  // Perf 16 : requêtes indépendantes lancées en parallèle
+  const [users, spend, dead, vitals, payReqs] = await Promise.all([
     db.from("profiles").select("id", { count: "exact", head: true }),
     db.rpc("ai_spend_microeur", { p_user: null, p_since: startOfMonthUtc() }),
     db.from("jobs").select("id,kind,attempts,last_error,created_at").eq("status", "dead").order("created_at", { ascending: false }).limit(20),
     db.rpc("web_vitals_p75", { p_days: 28 }),
+    db.from("payment_requests").select("id", { count: "exact", head: true }).eq("status", "pending"),
   ]);
 
   return (
@@ -24,6 +26,9 @@ export default async function AdminPage() {
       <h1 style={{ margin: 0 }}>Administration</h1>
       <div className="row">
         <div className="card">Utilisateurs : <strong>{users.count ?? 0}</strong></div>
+        <Link href="/admin/paiements" className="card" style={{ textDecoration: "none" }}>
+          Paiements à vérifier : <strong>{payReqs.count ?? 0}</strong> →
+        </Link>
         <div className="card">Dépense IA du mois : <strong>{(Number(spend.data ?? 0) / 1_000_000).toFixed(2)} €</strong></div>
       </div>
       <div className="card stack">

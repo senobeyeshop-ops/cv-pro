@@ -12,6 +12,15 @@ const schema = z.object({
   NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(20),
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(20),
 
+  // Moyen de paiement actif. « manual » : liens marchands Wave / Orange Money + validation par un admin.
+  // « paytech » réactive PayTech (code conservé). « wave » : réservé à la future API Wave (pas encore branchée).
+  PAYMENT_PROVIDER: z.enum(["manual", "paytech", "wave"]).default("manual"),
+  // Liens marchands publics (paiement manuel). Le lien Wave accepte ?amount=MONTANT.
+  NEXT_PUBLIC_WAVE_PAYMENT_URL: z.string().url().startsWith("https://").default("https://pay.wave.com/m/M_9gorXXPJxBih/c/sn/"),
+  NEXT_PUBLIC_ORANGE_MONEY_PAYMENT_URL: z.string().url().startsWith("https://").default("https://qrcode.orange.sn/dcTTYaS_BSCJCq8IAlnJEaKjdxy"),
+  // Destinataire des alertes « nouveau paiement à vérifier » (si RESEND_API_KEY est configurée).
+  ADMIN_NOTIFY_EMAIL: z.string().email().default("boudergueye@gmail.com"),
+
   PAYTECH_API_KEY: z.string().min(10).optional(),
   PAYTECH_API_SECRET: z.string().min(10).optional(),
   // « test » tant que le compte PayTech n'est pas activé en production, puis « prod ».
@@ -40,7 +49,9 @@ let cached: Env | null = null;
 export function env(): Env {
   if (cached) return cached;
   // GROQ_API_KEY est accepté comme nom alternatif de AI_API_KEY.
-  const parsed = schema.safeParse({ ...process.env, AI_API_KEY: process.env.AI_API_KEY || process.env.GROQ_API_KEY });
+  // Une variable définie mais vide compte comme absente (la valeur par défaut s'applique).
+  const vars = Object.fromEntries(Object.entries(process.env).filter(([, v]) => v !== ""));
+  const parsed = schema.safeParse({ ...vars, AI_API_KEY: process.env.AI_API_KEY || process.env.GROQ_API_KEY });
   if (!parsed.success) {
     // On liste les NOMS de variables en défaut, jamais leurs valeurs.
     const names = parsed.error.issues.map((i) => i.path.join(".")).join(", ");
