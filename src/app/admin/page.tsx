@@ -26,6 +26,9 @@ export default async function AdminPage() {
       <h1 style={{ margin: 0 }}>Administration</h1>
       <div className="row">
         <div className="card">Utilisateurs : <strong>{users.count ?? 0}</strong></div>
+        <Link href="/admin/statistiques" className="card" style={{ textDecoration: "none" }}>
+          Abonnés et chiffre d&apos;affaires →
+        </Link>
         <Link href="/admin/paiements" className="card" style={{ textDecoration: "none" }}>
           Paiements à vérifier : <strong>{payReqs.count ?? 0}</strong> →
         </Link>

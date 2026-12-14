@@ -4,6 +4,7 @@ import { BillingProvider, PlanButton } from "./BillingButtons";
 import {
   PLANS,
   PRO_INTERVALS,
+  PRO_COUNTER_THRESHOLD,
   PRO_OFFERS,
   TEMPLATE_OFFERS,
   type ProInterval,
@@ -77,7 +78,7 @@ export default async function AbonnementPage({
     searchParams,
     supabaseServer(),
   ]);
-  const [{ data: sub }, { data: requests }] = await Promise.all([
+  const [{ data: sub }, { data: requests }, { data: proCount }] = await Promise.all([
     supabase
       .from("subscriptions")
       .select("plan,status,current_period_end")
@@ -93,7 +94,10 @@ export default async function AbonnementPage({
       .order("created_at", { ascending: false })
       .limit(10)
       .returns<PaymentRequest[]>(),
+    // Un seul nombre (aucun nom ni montant) : abonnés Pro actifs, hors comptes admin.
+    supabase.rpc("pro_subscriber_count"),
   ]);
+  const proSubscribers = typeof proCount === "number" ? proCount : 0;
   const provider = paymentProvider();
   const pending = (requests ?? []).filter((r) => r.status === "pending");
   // Dernière demande traitée, affichée quelques jours (validée : 14 j ; refusée : 30 j).
@@ -183,6 +187,13 @@ export default async function AbonnementPage({
           </span>
         )}
       </p>
+
+      {proSubscribers >= PRO_COUNTER_THRESHOLD && (
+        <p className="card pro-counter" style={{ margin: 0 }}>
+          <strong>{proSubscribers.toLocaleString("fr-FR")} professionnels</strong> sont déjà abonnés à Jaar Jaarou Pro.
+          {!isPro && " Rejoins-les !"}
+        </p>
+      )}
 
       <BillingProvider>
         <div className="plan-grid">
