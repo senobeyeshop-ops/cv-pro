@@ -48,3 +48,6 @@ export const TEMPLATE_OFFERS = {
   single: { priceXof: 1_000, label: "Modèle de CV Premium" },
   pack: { priceXof: 3_500, label: "Pack des 6 modèles de CV Premium" },
 } as const;
+
+/** Le compteur « X professionnels déjà Pro » n'est montré aux membres qu'à partir de ce nombre. */
+export const PRO_COUNTER_THRESHOLD = 50;
