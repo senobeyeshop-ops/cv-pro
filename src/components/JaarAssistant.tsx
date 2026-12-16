@@ -61,10 +61,12 @@ function texts(lang: Lang, p: AssistantPrices) {
         `Parfait ${n} ! Crée ton compte gratuit, dépose ton CV et je te montrerai les offres de « ${j} ».`,
       signup: "Créer mon compte gratuit",
       seePlans: "Voir les abonnements",
+      about:
+        "👤 Qui suis-je ? Je suis Mbaye Gueye, membre de ton groupe 🤝. Je suis le fondateur et le gestionnaire de Jaar Jaarou Pro, le site qui aide les membres et leurs proches à trouver un emploi au Sénégal et dans l'UEMOA : les offres du jour selon ton parcours, ton CV et ta lettre adaptés à chaque offre, et la préparation à l'entretien. Comptable de métier, basé à Dakar, j'ai créé cet outil pour que chaque candidature compte. Inscris-toi gratuitement et dis-moi ce que tu en penses !",
       fallback:
         "Je n'ai pas bien compris 🙂 Choisis un sujet ci-dessous : documents, délai, prix ou dépôt de CV.",
       placeholder: "Écris ton message…",
-      quick: ["📄 Documents", "⏱️ Délai", "💰 Prix", "🚀 Déposer mon CV"],
+      quick: ["👤 Qui suis-je ?", "📄 Documents", "⏱️ Délai", "💰 Prix", "🚀 Déposer mon CV"],
     },
     wo: {
       welcome:
@@ -79,9 +81,11 @@ function texts(lang: Lang, p: AssistantPrices) {
         `Baax na ${n} ! Sosal sa compte bu free, def sa CV te dinaa la won offre yu « ${j} ».`,
       signup: "Sosal sama compte",
       seePlans: "Xool abonnement yi",
+      about:
+        "👤 Kan laa ? Maa ngi tudd Mbaye Gueye, ma bokk ci sa groupe 🤝. Maay fondateur te maay toppatoo Jaar Jaarou Pro, site bi di dimbali ñu bokk ci groupe bi ak seen mbokk ñu gis liggéey ci Senegaal ak UEMOA : offre yu bés bi, CV ak lettre bu méngoo ak bépp offre, ak waajal entretien. Comptable laa, dëkk Dakar. Bindu ci free te wax ma li nga ci xalaat !",
       fallback: "Dégguma bu baax 🙂 Tànnal benn ci suuf : documents, waxtu, njëg walla CV.",
       placeholder: "Bindal sa message…",
-      quick: ["📄 Documents", "⏱️ Waxtu", "💰 Njëg", "🚀 Def sama CV"],
+      quick: ["👤 Kan laa ?", "📄 Documents", "⏱️ Waxtu", "💰 Njëg", "🚀 Def sama CV"],
     },
     en: {
       welcome:
@@ -95,9 +99,11 @@ function texts(lang: Lang, p: AssistantPrices) {
         `Perfect ${n}! Create your free account, upload your CV and I'll show you "${j}" offers.`,
       signup: "Create my free account",
       seePlans: "See plans",
+      about:
+        "👤 Who am I? I'm Mbaye Gueye, a member of your group 🤝. I'm the founder and manager of Jaar Jaarou Pro, the site that helps members and their families find a job in Senegal and the WAEMU zone: daily offers matched to your background, a CV and cover letter tailored to each offer, and interview preparation. I'm an accountant based in Dakar. Sign up for free and tell me what you think!",
       fallback: "I didn't quite get that 🙂 Pick a topic below: documents, timing, prices or CV upload.",
       placeholder: "Type your message…",
-      quick: ["📄 Documents", "⏱️ Timing", "💰 Prices", "🚀 Upload my CV"],
+      quick: ["👤 Who am I?", "📄 Documents", "⏱️ Timing", "💰 Prices", "🚀 Upload my CV"],
     },
   }[lang];
 
@@ -154,6 +160,10 @@ export function JaarAssistant({ prices }: { prices: AssistantPrices }) {
       return;
     }
 
+    if (t.includes("👤") || t.includes("qui es") || t.includes("qui suis") || t.includes("fondateur") || t.includes("kan la") || t.includes("who are") || t.includes("who am")) {
+      bot(T.about, { href: "/connexion", label: T.signup });
+      return;
+    }
     if (t.includes("document") || t.includes("📄") || /\blan\b/.test(t)) {
       bot(T.docs);
       return;
