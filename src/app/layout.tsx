@@ -3,6 +3,8 @@ import localFont from "next/font/local";
 import { WebVitals } from "@/components/WebVitals";
 import { ThirdPartyScripts } from "@/components/ThirdPartyScripts";
 import { SITE_URL, SITE_NAME } from "@/lib/site";
+import { JaarAssistant } from "@/components/JaarAssistant";
+import { PLANS, PRO_OFFERS, TEMPLATE_OFFERS } from "@/lib/plans";
 import "./globals.css";
 
 // Perf 29 : police auto-hébergée, 2 graisses seulement, en WOFF2 (préchargée, sans requête vers Google)
@@ -45,6 +47,18 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {children}
         <WebVitals />
         <ThirdPartyScripts />
+        {/* JAAR-JAAROU PRO — Assistant V3 : prix lus dans src/lib/plans.ts */}
+        <JaarAssistant
+          prices={{
+            month: PRO_OFFERS.month.priceXof,
+            quarter: PRO_OFFERS.quarter.priceXof,
+            semester: PRO_OFFERS.semester.priceXof,
+            year: PRO_OFFERS.year.priceXof,
+            templateSingle: TEMPLATE_OFFERS.single.priceXof,
+            templatePack: TEMPLATE_OFFERS.pack.priceXof,
+            freeApplications: PLANS.free.applicationsPerMonth,
+          }}
+        />
       </body>
     </html>
   );
