@@ -13,7 +13,7 @@ const schema = z.object({
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(20),
 
   // Moyen de paiement actif. « manual » : liens marchands Wave / Orange Money + validation par un admin.
-  // « paytech » réactive PayTech (code conservé). « wave » : réservé à la future API Wave (pas encore branchée).
+  // « paytech » réactive PayTech (code conservé). « wave » : API Wave Checkout (via le relais n8n) + Orange Money manuel.
   PAYMENT_PROVIDER: z.enum(["manual", "paytech", "wave"]).default("manual"),
   // Liens marchands publics (paiement manuel). Le lien Wave accepte ?amount=MONTANT.
   NEXT_PUBLIC_WAVE_PAYMENT_URL: z.string().url().startsWith("https://").default("https://pay.wave.com/m/M_9gorXXPJxBih/c/sn/"),
@@ -25,6 +25,16 @@ const schema = z.object({
   PAYTECH_API_SECRET: z.string().min(10).optional(),
   // « test » tant que le compte PayTech n'est pas activé en production, puis « prod ».
   PAYTECH_ENV: z.enum(["test", "prod"]).default("test"),
+
+  // API Wave (PAYMENT_PROVIDER=wave). La clé API Wave elle-même reste dans n8n (identifiant « Wave API Key »).
+  // URL de production du webhook n8n « Jaar Wave relay (Checkout) ».
+  WAVE_RELAY_URL: z.string().url().startsWith("https://").optional(),
+  // Même valeur que l'identifiant n8n « Jaar Relay Secret » (en-tête X-Relay-Secret).
+  WAVE_RELAY_SECRET: z.string().min(32).optional(),
+  // Secret de signature des requêtes de la clé API (wave_sn_AKS_…).
+  WAVE_SIGNING_SECRET: z.string().min(10).optional(),
+  // Secret du webhook Wave (wave_sn_WHS_…).
+  WAVE_WEBHOOK_SECRET: z.string().min(10).optional(),
 
   AI_BASE_URL: z.string().url().default("https://api.groq.com/openai/v1"),
   AI_API_KEY: z.string().min(10).optional(),

@@ -275,7 +275,9 @@ export default async function AbonnementPage({
       <p className="muted" style={{ margin: 0 }}>
         {provider === "paytech"
           ? "Paiement par Wave, Orange Money, Free Money ou carte bancaire via PayTech."
-          : "Paiement par Wave ou Orange Money. Après ton paiement, déclare-le avec la référence de la transaction : ton accès Pro est activé dès qu'il est vérifié, en général sous 24 h."}{" "}
+          : provider === "wave"
+            ? "Paiement par Wave (accès Pro activé automatiquement) ou par Orange Money (déclare ton paiement avec la référence de la transaction : accès activé dès qu'il est vérifié, en général sous 24 h)."
+            : "Paiement par Wave ou Orange Money. Après ton paiement, déclare-le avec la référence de la transaction : ton accès Pro est activé dès qu'il est vérifié, en général sous 24 h."}{" "}
         Un paiement en cours d&apos;abonnement prolonge ta date de fin, sans
         rien perdre.
       </p>

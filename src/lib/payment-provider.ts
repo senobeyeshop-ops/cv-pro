@@ -8,7 +8,8 @@ import { PRO_OFFERS, type ProInterval } from "@/lib/plans";
  *  - « manual » (défaut) : liens marchands Wave / Orange Money, puis déclaration « J'ai payé »
  *    validée à la main par un admin sur /admin/paiements ;
  *  - « paytech » : réactive PayTech (code conservé dans src/lib/paytech.ts) ;
- *  - « wave » : emplacement réservé à l'API Wave (pas encore branchée).
+ *  - « wave » : Wave via l'API Checkout (paiement confirmé automatiquement par webhook, src/lib/wave.ts) ;
+ *    Orange Money reste en paiement manuel.
  */
 export type PaymentProvider = "manual" | "paytech" | "wave";
 export const paymentProvider = (): PaymentProvider => env().PAYMENT_PROVIDER;
@@ -35,6 +36,8 @@ export type ManualCheckout = {
   amountXof: number;
   wave: { url: string; qr: string };
   orangeMoney: { url: string; qr: string };
+  /** true : le bouton Wave ouvre l'API Wave Checkout (activation automatique) au lieu du lien marchand. */
+  waveApi: boolean;
 };
 
 /** Étape de paiement manuel : montant fixé côté serveur, liens marchands et QR codes. Aucun appel externe. */
@@ -50,5 +53,6 @@ export async function manualCheckout(interval: ProInterval): Promise<ManualCheck
     amountXof: offer.priceXof,
     wave: { url: wave, qr: waveQr },
     orangeMoney: { url: orange, qr: orangeQr },
+    waveApi: paymentProvider() === "wave",
   };
 }
