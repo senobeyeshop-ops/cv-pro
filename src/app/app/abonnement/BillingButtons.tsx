@@ -38,7 +38,7 @@ function errorFrom(res: Response, data: { error?: string }) {
  * Partage l'état de paiement entre toutes les formules : un seul paiement ouvert à la fois
  * et un seul message d'erreur pour toute la page, même si plusieurs boutons ont été cliqués.
  * Paiement manuel : ouvre une fenêtre avec les liens Wave / Orange Money puis le formulaire « J'ai payé ».
- * PayTech (si réactivé) : redirection vers la page de paiement.
+ * Wave API : redirection vers la page de paiement Wave.
  */
 export function BillingProvider({ children }: { children: ReactNode }) {
   const [busy, setBusy] = useState<Interval | null>(null);

@@ -140,9 +140,9 @@ export default function ConfidentialitePage() {
                 <tr>
                   <td>Paiements</td>
                   <td>
-                    Référence, montant, moyen de paiement (Wave, Orange Money,
-                    carte…) et date. Le paiement se fait chez PayTech : nous ne
-                    recevons ni numéro de carte, ni code, ni numéro de compte.
+                    Référence, montant, moyen de paiement (Wave ou Orange Money)
+                    et date. Le paiement se fait chez Wave ou Orange Money :
+                    nous ne recevons ni code, ni numéro de compte.
                   </td>
                 </tr>
                 <tr>
@@ -263,8 +263,8 @@ export default function ConfidentialitePage() {
             <li>
               Nos prestataires techniques, qui agissent sur nos instructions :
               Supabase (base de données, comptes et stockage des CV), Netlify
-              (hébergement du site), Groq (intelligence artificielle), PayTech
-              (paiements) et Resend (envoi des emails).
+              (hébergement du site), Groq (intelligence artificielle), Wave
+              et Orange Money (paiements) et Resend (envoi des emails).
             </li>
             <li>Les administrations, lorsque la loi l&apos;exige.</li>
           </ul>

@@ -13,18 +13,14 @@ const schema = z.object({
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(20),
 
   // Moyen de paiement actif. « manual » : liens marchands Wave / Orange Money + validation par un admin.
-  // « paytech » réactive PayTech (code conservé). « wave » : API Wave Checkout (via le relais n8n) + Orange Money manuel.
-  PAYMENT_PROVIDER: z.enum(["manual", "paytech", "wave"]).default("manual"),
+  // « wave » : API Wave Checkout (via le relais n8n) + Orange Money manuel.
+  PAYMENT_PROVIDER: z.enum(["manual", "wave"]).default("manual"),
   // Liens marchands publics (paiement manuel). Le lien Wave accepte ?amount=MONTANT.
   NEXT_PUBLIC_WAVE_PAYMENT_URL: z.string().url().startsWith("https://").default("https://pay.wave.com/m/M_9gorXXPJxBih/c/sn/"),
   NEXT_PUBLIC_ORANGE_MONEY_PAYMENT_URL: z.string().url().startsWith("https://").default("https://qrcode.orange.sn/dcTTYaS_BSCJCq8IAlnJEaKjdxy"),
   // Destinataire des alertes « nouveau paiement à vérifier » (si RESEND_API_KEY est configurée).
   ADMIN_NOTIFY_EMAIL: z.string().email().default("boudergueye@gmail.com"),
 
-  PAYTECH_API_KEY: z.string().min(10).optional(),
-  PAYTECH_API_SECRET: z.string().min(10).optional(),
-  // « test » tant que le compte PayTech n'est pas activé en production, puis « prod ».
-  PAYTECH_ENV: z.enum(["test", "prod"]).default("test"),
 
   // API Wave (PAYMENT_PROVIDER=wave). La clé API Wave elle-même reste dans n8n (identifiant « Wave API Key »).
   // URL de production du webhook n8n « Jaar Wave relay (Checkout) ».

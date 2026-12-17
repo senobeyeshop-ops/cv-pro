@@ -7,11 +7,10 @@ import { PRO_OFFERS, type ProInterval } from "@/lib/plans";
  * Choix du moyen de paiement (variable PAYMENT_PROVIDER) :
  *  - « manual » (défaut) : liens marchands Wave / Orange Money, puis déclaration « J'ai payé »
  *    validée à la main par un admin sur /admin/paiements ;
- *  - « paytech » : réactive PayTech (code conservé dans src/lib/paytech.ts) ;
  *  - « wave » : Wave via l'API Checkout (paiement confirmé automatiquement par webhook, src/lib/wave.ts) ;
  *    Orange Money reste en paiement manuel.
  */
-export type PaymentProvider = "manual" | "paytech" | "wave";
+export type PaymentProvider = "manual" | "wave";
 export const paymentProvider = (): PaymentProvider => env().PAYMENT_PROVIDER;
 
 export const PAYMENT_METHOD_LABELS = { wave: "Wave", orange_money: "Orange Money" } as const;
