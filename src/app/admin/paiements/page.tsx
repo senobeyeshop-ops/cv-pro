@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { currentUser } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { PRO_OFFERS, type ProInterval } from "@/lib/plans";
-import { PAYMENT_METHOD_LABELS, paymentProvider, type ManualMethod } from "@/lib/payment-provider";
+import { PAYMENT_METHOD_LABELS, type ManualMethod } from "@/lib/payment-provider";
 import { DecisionButtons } from "./DecisionButtons";
 
 export const metadata = { title: "Paiements à vérifier", robots: { index: false } };
@@ -96,7 +96,6 @@ export default async function AdminPaiementsPage() {
         Pour chaque demande, vérifie dans ton application Wave ou Orange Money Business qu&apos;une transaction avec cette
         référence, ce montant et ce numéro a bien été reçue, puis valide ou refuse. Valider prolonge l&apos;abonnement Pro de
         la durée de la formule, à partir de la date de fin actuelle si le client est encore Pro, sinon d&apos;aujourd&apos;hui.
-        {paymentProvider() === "paytech" && " (Le paiement manuel est actuellement désactivé : PAYMENT_PROVIDER n'est pas « manual ».)"}
       </p>
       {missingTable && (
         <p className="error" role="alert" style={{ margin: 0 }}>

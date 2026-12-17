@@ -11,7 +11,7 @@ export const LIMITS = {
   passwordReset: { limit: 3, windowSec: 60 * 60 },
   upload: { limit: 10, windowSec: 60 * 60 },
   ai: { limit: 30, windowSec: 60 * 60 },
-  // Large pour un usage normal (comparer les formules, réessayer après une coupure PayTech), assez bas contre les abus.
+  // Large pour un usage normal (comparer les formules, réessayer après une coupure du paiement), assez bas contre les abus.
   checkout: { limit: 20, windowSec: 60 * 60 },
   // Déclarations « J'ai payé » (paiement manuel Wave / Orange Money).
   paymentRequest: { limit: 6, windowSec: 60 * 60 },
