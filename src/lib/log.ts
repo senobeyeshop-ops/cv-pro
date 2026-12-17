@@ -10,6 +10,7 @@ const PATTERNS: [RegExp, string][] = [
   [/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[email]"],
   [/\+?\d[\d\s.-]{7,}\d/g, "[tel]"],
   [/\b(sk|pk|rk|whsec|re|gsk)_[A-Za-z0-9_]{8,}/g, "[clé]"],
+  [/\bwave_[a-z]{2}_[A-Za-z0-9_-]{8,}/g, "[clé]"],
 ];
 
 export function redact(input: unknown): string {

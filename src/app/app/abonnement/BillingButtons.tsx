@@ -13,6 +13,8 @@ type ManualCheckout = {
   amountXof: number;
   wave: { url: string; qr: string };
   orangeMoney: { url: string; qr: string };
+  /** PAYMENT_PROVIDER=wave : le bouton Wave ouvre Wave Checkout, l'accès Pro s'active automatiquement. */
+  waveApi?: boolean;
 };
 
 type Billing = {
@@ -116,7 +118,9 @@ function ManualPaymentDialog({ checkout, onClose }: { checkout: ManualCheckout; 
   const ref = useRef<HTMLDialogElement>(null);
   const router = useRouter();
   const [step, setStep] = useState<"pay" | "declare" | "done">("pay");
-  const [method, setMethod] = useState<Method>("wave");
+  const [method, setMethod] = useState<Method>(checkout.waveApi ? "orange_money" : "wave");
+  const [waveBusy, setWaveBusy] = useState(false);
+  const [waveError, setWaveError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const amount = fcfa(checkout.amountXof);
@@ -125,6 +129,29 @@ function ManualPaymentDialog({ checkout, onClose }: { checkout: ManualCheckout; 
     const d = ref.current;
     if (d && !d.open) d.showModal();
   }, []);
+
+  /** API Wave : crée la session côté serveur puis redirige vers la page de paiement Wave. */
+  async function payWithWave() {
+    if (waveBusy) return;
+    setWaveBusy(true);
+    setWaveError(null);
+    try {
+      const res = await fetch("/api/abonnement/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ interval: checkout.interval, pay: "wave" }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
+      if (res.ok && data.url) {
+        window.location.assign(data.url);
+        return; // le bouton reste en « Ouverture de Wave… » pendant la redirection
+      }
+      setWaveError(errorFrom(res, data));
+    } catch {
+      setWaveError("Connexion impossible. Vérifie ta connexion internet puis réessaie.");
+    }
+    setWaveBusy(false);
+  }
 
   function close() {
     ref.current?.close();
@@ -184,6 +211,28 @@ function ManualPaymentDialog({ checkout, onClose }: { checkout: ManualCheckout; 
               Montant exact à payer : <strong>{amount}</strong>
             </p>
             <div className="pay-options">
+              {checkout.waveApi ? (
+                <section className="pay-option">
+                  <button
+                    type="button"
+                    className="btn pay-btn pay-wave"
+                    onClick={payWithWave}
+                    disabled={waveBusy}
+                    aria-busy={waveBusy}
+                  >
+                    {waveBusy ? "Ouverture de Wave…" : "Payer avec Wave"}
+                  </button>
+                  <p className="muted" style={{ margin: 0 }}>
+                    Le montant de {amount} est déjà rempli. Ton accès Pro s&apos;active automatiquement après le
+                    paiement, sans rien déclarer.
+                  </p>
+                  {waveError && (
+                    <p className="error" role="alert" style={{ margin: 0 }}>
+                      {waveError}
+                    </p>
+                  )}
+                </section>
+              ) : (
               <section className="pay-option">
                 <a
                   className="btn pay-btn pay-wave"
@@ -201,6 +250,7 @@ function ManualPaymentDialog({ checkout, onClose }: { checkout: ManualCheckout; 
                 <img src={checkout.wave.qr} alt={`QR code Wave pour payer ${amount}`} width={168} height={168} className="pay-qr" />
                 <span className="muted pay-qr-hint">Sur ordinateur : scanne ce code avec l&apos;appli Wave.</span>
               </section>
+              )}
               <section className="pay-option">
                 <a
                   className="btn pay-btn pay-orange"
@@ -220,14 +270,16 @@ function ManualPaymentDialog({ checkout, onClose }: { checkout: ManualCheckout; 
               </section>
             </div>
             <p className="muted" style={{ margin: 0 }}>
-              Une fois le paiement fait, garde le reçu : tu auras besoin de la référence de la transaction.
+              {checkout.waveApi
+                ? "Avec Orange Money : une fois le paiement fait, garde le reçu, tu auras besoin de la référence de la transaction."
+                : "Une fois le paiement fait, garde le reçu : tu auras besoin de la référence de la transaction."}
             </p>
             <div className="row" style={{ justifyContent: "flex-end" }}>
               <button type="button" className="btn secondary" onClick={close}>
                 Annuler
               </button>
               <button type="button" className="btn" onClick={() => setStep("declare")}>
-                J&apos;ai payé
+                {checkout.waveApi ? "J'ai payé avec Orange Money" : "J'ai payé"}
               </button>
             </div>
           </>
@@ -240,10 +292,12 @@ function ManualPaymentDialog({ checkout, onClose }: { checkout: ManualCheckout; 
             </p>
             <fieldset className="pay-methods">
               <legend>Moyen de paiement utilisé</legend>
-              <label>
-                <input type="radio" name="method" value="wave" checked={method === "wave"} onChange={() => setMethod("wave")} />{" "}
-                Wave
-              </label>
+              {!checkout.waveApi && (
+                <label>
+                  <input type="radio" name="method" value="wave" checked={method === "wave"} onChange={() => setMethod("wave")} />{" "}
+                  Wave
+                </label>
+              )}
               <label>
                 <input
                   type="radio"
