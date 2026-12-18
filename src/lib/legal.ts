@@ -14,4 +14,6 @@ export const LEGAL = {
   inactivityYears: 2,
   noticeDays: 30,
   ticketMonths: 12,
+  /** Fournisseurs d'IA qui peuvent traiter les textes : à tenir à jour avec AI_BASE_URL et AI_FALLBACK_BASE_URL. */
+  aiProviders: "Groq ou, s'il est indisponible, Mistral AI",
 } as const;

@@ -251,11 +251,11 @@ export default function ConfidentialitePage() {
           <p>
             Pour analyser votre CV et rédiger vos documents, le texte de votre
             CV et celui de l&apos;offre sont envoyés à notre fournisseur
-            d&apos;intelligence artificielle, Groq. Nous ne lui transmettons ni
+            d&apos;intelligence artificielle : {LEGAL.aiProviders}. Nous ne lui transmettons ni
             votre email, ni votre mot de passe, ni vos paiements.
           </p>
           <p>
-            L&apos;assistant du site utilise aussi Groq pour comprendre vos
+            L&apos;assistant du site utilise le même fournisseur pour comprendre vos
             questions. Avant l&apos;envoi, les adresses email, numéros de
             téléphone, références et codes reconnus dans vos messages sont
             masqués automatiquement. Ce filtre ne peut pas tout détecter :
@@ -287,7 +287,7 @@ export default function ConfidentialitePage() {
             <li>
               Nos prestataires techniques, qui agissent sur nos instructions :
               Supabase (base de données, comptes et stockage des CV), Netlify
-              (hébergement du site), Groq (intelligence artificielle), Wave et
+              (hébergement du site), Groq et Mistral AI (intelligence artificielle), Wave et
               Orange Money (paiements), n8n (transmission technique des
               demandes de paiement et des alertes) et Resend (envoi des emails).
             </li>
