@@ -69,13 +69,13 @@ export default function Home() {
         </Link>
         <span style={{ flex: 1 }} />
         <Link href="/connexion">Connexion</Link>
-        <Link className="btn" href="/connexion?inscription=1">
+        <Link className="btn nav-cta" href="/connexion?inscription=1">
           Commencer gratuitement
         </Link>
       </nav>
       <section className="container hero">
         <div className="stack">
-          <h1 style={{ fontSize: 40, lineHeight: 1.15, margin: 0 }}>
+          <h1 style={{ fontSize: "clamp(30px, 8.4vw, 40px)", lineHeight: 1.15, margin: 0 }}>
             Moins de candidatures envoyées, plus d&apos;entretiens décrochés.
           </h1>
           <p className="muted" style={{ fontSize: 18 }}>
@@ -97,6 +97,7 @@ export default function Home() {
           priority
           sizes="(max-width: 800px) 100vw, 50vw"
           placeholder="blur"
+          style={{ width: "100%", height: "auto" }}
         />
       </section>
       <section

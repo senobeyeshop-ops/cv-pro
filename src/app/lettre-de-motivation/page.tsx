@@ -153,7 +153,7 @@ export default function LettreDeMotivationPage() {
         </Link>
         <span style={{ flex: 1 }} />
         <Link href="/connexion">Connexion</Link>
-        <Link className="btn" href="/connexion?inscription=1">
+        <Link className="btn nav-cta" href="/connexion?inscription=1">
           Commencer gratuitement
         </Link>
       </nav>

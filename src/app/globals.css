@@ -28,7 +28,7 @@ button, input, select, textarea { font: inherit; }
 .muted { color: var(--muted); }
 .error { color: #b42318; }
 .success { color: var(--ok); }
-nav.top { display: flex; gap: 16px; align-items: center; padding: 14px 24px; border-bottom: 1px solid var(--line); background: #fff; }
+nav.top { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; padding: 14px 24px; border-bottom: 1px solid var(--line); background: #fff; }
 nav.top a { text-decoration: none; }
 .badge { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: #e6f7f1; }
 .badge.excellente { background: var(--brand); color: #fff; }
@@ -46,7 +46,14 @@ nav.top a { text-decoration: none; }
 .offer-row { display: flex; justify-content: space-between; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--line); background: #fff; }
 .offer-list { height: 70vh; overflow: auto; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
 .hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 32px; align-items: center; }
-@media (max-width: 800px) { .hero { grid-template-columns: 1fr; } }
+.hero > * { min-width: 0; } /* sans cela, l'image impose sa largeur et coupe le texte sur téléphone */
+@media (max-width: 800px) { .hero { grid-template-columns: minmax(0, 1fr); } }
+/* Téléphone : menu sur plusieurs lignes si besoin ; le bouton du haut s'efface, celui de la page est juste dessous. */
+@media (max-width: 600px) {
+  nav.top { gap: 10px 14px; padding: 12px 16px; }
+  .nav-cta { display: none; }
+  .container { padding: 20px 16px; }
+}
 
 /* Studio CV : galerie de modèles, couleurs, aperçu A4 */
 .cv-templates { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
