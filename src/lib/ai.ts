@@ -1,7 +1,8 @@
 import "server-only";
 import { env, requireEnv } from "@/lib/env";
 import { supabaseAdmin } from "@/lib/supabase/server";
-import { HttpError, fetchWithTimeout } from "@/lib/http";
+import { HttpError } from "@/lib/http";
+import { callWithFailover, type AiProvider, type FailoverOptions } from "@/lib/ai-failover";
 import { PLANS, planOf, startOfMonthUtc } from "@/lib/plans";
 import { log } from "@/lib/log";
 import { TOOLS, type AgentDeps, type ModelMessage } from "@/lib/support/agent";
@@ -44,19 +45,55 @@ export async function assertAiBudget(userId: string) {
   }
 }
 
-function costMicroEur(u: Usage) {
+/** Fournisseur principal, puis secours si sa clé est configurée. */
+function providers(): AiProvider[] {
   const e = env();
-  return Math.ceil((u.input * e.AI_PRICE_INPUT_MICROEUR_PER_MTOK + u.output * e.AI_PRICE_OUTPUT_MICROEUR_PER_MTOK) / 1_000_000);
+  const list: AiProvider[] = [
+    {
+      name: "principal",
+      baseUrl: e.AI_BASE_URL,
+      apiKey: requireEnv("AI_API_KEY"),
+      model: e.AI_MODEL,
+      priceInput: e.AI_PRICE_INPUT_MICROEUR_PER_MTOK,
+      priceOutput: e.AI_PRICE_OUTPUT_MICROEUR_PER_MTOK,
+    },
+  ];
+  if (e.AI_FALLBACK_API_KEY) {
+    list.push({
+      name: "secours",
+      baseUrl: e.AI_FALLBACK_BASE_URL,
+      apiKey: e.AI_FALLBACK_API_KEY,
+      model: e.AI_FALLBACK_MODEL,
+      priceInput: e.AI_FALLBACK_PRICE_INPUT_MICROEUR_PER_MTOK,
+      priceOutput: e.AI_FALLBACK_PRICE_OUTPUT_MICROEUR_PER_MTOK,
+    });
+  }
+  return list;
 }
 
-async function recordUsage(userId: string | null, feature: string, u: Usage) {
+/** Avec un secours, le principal a 20 s pour commencer à répondre : il reste du temps au secours (fonction limitée à 60 s). */
+async function callAi(feature: string, body: FailoverOptions["body"], timeoutMs: number, retryWaitMs = 0) {
+  const list = providers();
+  const withFallback = list.length > 1;
+  const { res, provider } = await callWithFailover(list, {
+    body,
+    startTimeoutMs: withFallback ? Math.min(timeoutMs, 20_000) : timeoutMs,
+    totalTimeoutMs: timeoutMs,
+    retryWaitMs,
+    onFailure: (f) => log.warn("ai.provider_failed", { feature, ...f }),
+  });
+  if (provider !== list[0]) log.info("ai.fallback_used", { feature, model: provider.model });
+  return { res, provider };
+}
+
+async function recordUsage(userId: string | null, feature: string, p: AiProvider, u: Usage) {
   await supabaseAdmin().from("ai_usage").insert({
     user_id: userId,
     feature,
-    model: env().AI_MODEL,
+    model: p.model,
     input_tokens: u.input,
     output_tokens: u.output,
-    cost_microeur: costMicroEur(u),
+    cost_microeur: Math.ceil((u.input * p.priceInput + u.output * p.priceOutput) / 1_000_000),
   } as never);
 }
 
@@ -71,24 +108,24 @@ export async function streamCompletion(opts: {
   maxTokens?: number;
   onDone: (text: string) => Promise<void>;
 }): Promise<ReadableStream<Uint8Array>> {
-  const e = env();
-  const res = await fetchWithTimeout(`${e.AI_BASE_URL}/chat/completions`, {
-    method: "POST",
-    timeoutMs: 60_000,
-    headers: { Authorization: `Bearer ${requireEnv("AI_API_KEY")}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      model: e.AI_MODEL,
+  const maxTokens = Math.min(opts.maxTokens ?? 1500, 3000); // plafond dur par appel
+  const { res, provider } = await callAi(
+    opts.feature,
+    (p, isFallback) => ({
+      model: p.model,
       messages: opts.messages,
-      ...modelParams(e.AI_MODEL, Math.min(opts.maxTokens ?? 1500, 3000)), // plafond dur par appel
+      ...modelParams(p.model, maxTokens),
       temperature: 0.4,
       stream: true,
-      stream_options: { include_usage: true },
+      // Mistral renvoie déjà la consommation dans le dernier fragment et peut refuser cette option.
+      ...(isFallback ? {} : { stream_options: { include_usage: true } }),
     }),
-  });
-  if (!res.ok || !res.body) {
-    log.error("ai.upstream", { status: res.status, model: e.AI_MODEL, detail: (await res.text().catch(() => "")).slice(0, 300) });
+    55_000,
+  ).catch((err) => {
+    log.error("ai.upstream", err);
     throw new HttpError(502, "Le service de génération ne répond pas. Réessaie.");
-  }
+  });
+  if (!res.body) throw new HttpError(502, "Le service de génération ne répond pas. Réessaie.");
 
   const encoder = new TextEncoder();
   const decoder = new TextDecoder();
@@ -104,7 +141,7 @@ export async function streamCompletion(opts: {
       if (done) {
         const u = usage ?? { input: Math.ceil(inputChars / 4), output: Math.ceil(full.length / 4) };
         try {
-          await Promise.all([recordUsage(opts.userId, opts.feature, u), opts.onDone(full)]);
+          await Promise.all([recordUsage(opts.userId, opts.feature, provider, u), opts.onDone(full)]);
         } catch (err) {
           log.error("ai.persist", err);
         }
@@ -159,62 +196,45 @@ export async function assertSupportBudget() {
 
 /** Un tour de l'agent de support, avec ou sans outils. Dépense enregistrée sans identifiant client. */
 export async function completeSupport(messages: ModelMessage[], opts: { tools: boolean }) {
-  const e = env();
-  const body = JSON.stringify({
-    model: e.AI_MODEL,
-    messages,
-    ...modelParams(e.AI_MODEL, 400),
-    max_tokens: 900, // Groq décompte ce plafond de la limite par minute : le garder bas
-    temperature: 0.2,
-    ...(opts.tools ? { tools: TOOLS, tool_choice: "auto" } : {}),
+  const { res, provider } = await callAi(
+    "support",
+    (p) => ({
+      model: p.model,
+      messages,
+      ...modelParams(p.model, 400),
+      max_tokens: 900, // Groq décompte ce plafond de la limite par minute : le garder bas
+      temperature: 0.2,
+      ...(opts.tools ? { tools: TOOLS, tool_choice: "auto" } : {}),
+    }),
+    12_000,
+    10_000, // sans secours : un nouvel essai si l'attente demandée est courte, sinon repli par mots-clés
+  );
+  const json = (await res.json()) as {
+    choices?: { message?: Awaited<ReturnType<AgentDeps["complete"]>> }[];
+    usage?: { prompt_tokens?: number; completion_tokens?: number };
+  };
+  await recordUsage(null, "support", provider, {
+    input: json.usage?.prompt_tokens ?? Math.ceil(JSON.stringify(messages).length / 4),
+    output: json.usage?.completion_tokens ?? 400,
   });
-  // Un seul nouvel essai : le modèle produit parfois un appel d'outil mal formé (HTTP 400) ou échoue (5xx).
-  // Limite par minute atteinte (429) : on attend le délai demandé s'il est court, sinon repli par mots-clés.
-  for (let attempt = 0; ; attempt++) {
-    const res = await fetchWithTimeout(`${e.AI_BASE_URL}/chat/completions`, {
-      method: "POST",
-      timeoutMs: 12_000,
-      headers: { Authorization: `Bearer ${requireEnv("AI_API_KEY")}`, "Content-Type": "application/json" },
-      body,
-    });
-    if (!res.ok) {
-      const wait = res.status === 429 ? Number(res.headers.get("retry-after") ?? 60) : 0.3;
-      if (attempt === 0 && wait <= 10) {
-        await new Promise((r) => setTimeout(r, wait * 1000));
-        continue;
-      }
-      throw new Error(`IA support HTTP ${res.status}`);
-    }
-    const json = (await res.json()) as {
-      choices?: { message?: Awaited<ReturnType<AgentDeps["complete"]>> }[];
-      usage?: { prompt_tokens?: number; completion_tokens?: number };
-    };
-    await recordUsage(null, "support", {
-      input: json.usage?.prompt_tokens ?? Math.ceil(body.length / 4),
-      output: json.usage?.completion_tokens ?? 400,
-    });
-    return json.choices?.[0]?.message ?? { content: null };
-  }
+  return json.choices?.[0]?.message ?? { content: null };
 }
 
 /** Appel court non streamé (jobs en arrière-plan : résumé du CV). */
 export async function completeJson<T>(userId: string | null, feature: string, messages: Msg[], maxTokens = 800): Promise<T> {
-  const e = env();
-  const res = await fetchWithTimeout(`${e.AI_BASE_URL}/chat/completions`, {
-    method: "POST",
-    timeoutMs: 45_000,
-    headers: { Authorization: `Bearer ${requireEnv("AI_API_KEY")}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      model: e.AI_MODEL,
+  const { res, provider } = await callAi(
+    feature,
+    (p) => ({
+      model: p.model,
       messages,
-      ...modelParams(e.AI_MODEL, maxTokens),
+      ...modelParams(p.model, maxTokens),
       temperature: 0,
       response_format: { type: "json_object" },
     }),
-  });
-  if (!res.ok) throw new Error(`IA HTTP ${res.status}`);
+    35_000,
+  );
   const body = await res.json();
-  await recordUsage(userId, feature, {
+  await recordUsage(userId, feature, provider, {
     input: body.usage?.prompt_tokens ?? 0,
     output: body.usage?.completion_tokens ?? 0,
   });

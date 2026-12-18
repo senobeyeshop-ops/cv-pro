@@ -42,6 +42,13 @@ const schema = z.object({
   AI_MODEL: z.string().default("openai/gpt-oss-120b"),
   AI_PRICE_INPUT_MICROEUR_PER_MTOK: z.coerce.number().default(550_000),
   AI_PRICE_OUTPUT_MICROEUR_PER_MTOK: z.coerce.number().default(750_000),
+  // Fournisseur de secours (API compatible OpenAI), actif seulement si sa clé est présente. Mistral par défaut :
+  // offre payante, sans entraînement sur les données. Pour en changer, mets aussi à jour LEGAL.aiProviders.
+  AI_FALLBACK_BASE_URL: z.string().url().default("https://api.mistral.ai/v1"),
+  AI_FALLBACK_API_KEY: z.string().min(10).optional(),
+  AI_FALLBACK_MODEL: z.string().default("mistral-small-latest"),
+  AI_FALLBACK_PRICE_INPUT_MICROEUR_PER_MTOK: z.coerce.number().default(150_000),
+  AI_FALLBACK_PRICE_OUTPUT_MICROEUR_PER_MTOK: z.coerce.number().default(600_000),
   AI_GLOBAL_MONTHLY_CAP_EUR: z.coerce.number().positive().default(30),
 
   // Agent de support : plafond mensuel propre, compris dans le plafond global.

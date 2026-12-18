@@ -137,9 +137,11 @@ const HANDOFF: Brouillon = { motif: "autre", urgence: "normale", resume: "J'ai b
 const HANDOFF_TEXT = "Je préfère te mettre en contact avec Mbaye. Relis le message ci-dessous, complète-le, puis envoie-le.";
 
 export async function runAgent(history: ChatTurn[], deps: AgentDeps): Promise<SupportReply> {
+  // Certains fournisseurs exigent que la conversation commence par un message du client.
+  const first = history.findIndex((m) => m.role === "user");
   const messages: ModelMessage[] = [
     { role: "system", content: systemPrompt(deps.carte !== null) },
-    ...history.map((m) => ({ role: m.role, content: maskForModel(m.content) })),
+    ...history.slice(first).map((m) => ({ role: m.role, content: maskForModel(m.content) })),
   ];
   const cards = new Map<CarteKind, Carte>();
   const pages = new Set<PageKey>();
@@ -192,14 +194,21 @@ export async function runAgent(history: ChatTurn[], deps: AgentDeps): Promise<Su
   for (let round = 0; round <= MAX_ROUNDS; round++) {
     const last = round === MAX_ROUNDS;
     const out = await deps.complete(messages, { tools: !last });
-    const calls = last ? [] : (out.tool_calls ?? []).slice(0, 4);
+    // Identifiants normalisés (9 caractères alphanumériques, imposés par Mistral) : un autre fournisseur peut finir l'échange.
+    const calls = last
+      ? []
+      : (out.tool_calls ?? []).slice(0, 4).map((c, i): ToolCall => ({
+          id: `call${String(round * 10 + i).padStart(5, "0")}`,
+          type: "function",
+          function: { name: c.function.name, arguments: c.function.arguments },
+        }));
     if (!calls.length) {
       let text = plain(out.content ?? "").slice(0, 1500);
       if (LEAK.test(text)) {
         for (const key of Object.keys(PAGES) as PageKey[]) if (new RegExp(`\\b${key}\\b`).test(text)) pages.add(key);
         if (!last) {
           messages.push({ role: "assistant", content: text });
-          messages.push({ role: "system", content: "Ta réponse contient un nom d'outil : le client ne doit jamais le voir. Le bouton est déjà affiché. Réécris seulement la réponse au client, dans sa langue." });
+          messages.push({ role: "user", content: "[Consigne du site, pas du client] Ta réponse contient un nom d'outil : le client ne doit jamais le voir. Le bouton est déjà affiché. Réécris seulement la réponse au client, dans sa langue." });
           continue;
         }
         text = "";
@@ -208,7 +217,7 @@ export async function runAgent(history: ChatTurn[], deps: AgentDeps): Promise<Su
       if (text) return { text, cards: [...cards.values()], pages: [...pages].slice(0, 2), draft };
       break;
     }
-    messages.push({ role: "assistant", content: out.content ?? null, tool_calls: calls });
+    messages.push({ role: "assistant", content: out.content ?? "", tool_calls: calls });
     for (const call of calls) messages.push({ role: "tool", tool_call_id: call.id, content: await execute(call) });
   }
   // Aucune réponse exploitable : on ne laisse jamais le client sans issue.
