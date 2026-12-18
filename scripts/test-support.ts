@@ -61,6 +61,26 @@ test("le masquage laisse les phrases normales intactes", () => {
   for (const s of ["C'est combien, 2 000 FCFA les 3 mois ?", "J'ai payé 10 000 FCFA le 17 décembre 2026", "Je suis comptable SYSCOHADA à Dakar", "Ñaata la ?"]) assert.equal(maskForModel(s), s);
   assert.equal(maskSecrets("Référence MP241217.1530.A12345"), "Référence MP241217.1530.A12345");
 });
+test("Markdown retiré des réponses", async () => {
+  const { d } = deps([{ content: "## Prix  \nAppuie sur **Envoyer**." }]);
+  assert.equal((await runAgent(ask("x"), d)).text, "Prix\nAppuie sur Envoyer.");
+});
+test("appel d'outil écrit en texte : bouton affiché, réponse réécrite", async () => {
+  const { d, seen } = deps([{ content: 'Dépose ton CV : proposer_bouton({"page":"deposer_cv"})' }, { content: "Dépose ton CV ici." }]);
+  const r = await runAgent(ask("Naka laay def sama CV ?"), d);
+  assert.deepEqual([r.text, r.pages, seen.length], ["Dépose ton CV ici.", ["deposer_cv"], 2]);
+});
+test("appel d'outil écrit en texte à chaque tour : jamais montré au client", async () => {
+  const { d } = deps([{ content: "proposer_bouton(offres)" }]);
+  assert.ok(!/proposer_bouton/.test((await runAgent(ask("x"), d)).text));
+});
+test("fiche : bouton d'office ; paiement signalé : carte d'office", async () => {
+  const a = deps([{ content: null, tool_calls: [call("chercher_fiche", { sujet: "tarifs" })] }, { content: "ok" }]);
+  assert.deepEqual((await runAgent(ask("prix"), a.d)).pages, ["abonnement"]);
+  const b = deps([{ content: null, tool_calls: [call("transmettre_humain", { motif: "paiement", urgence: "haute", resume: "payé, pas actif" })] }, { content: "Relis le message ci‑dessus." }]);
+  const r = await runAgent(ask("payé"), b.d);
+  assert.deepEqual([r.cards[0].kind, r.text], ["paiements", "Relis le message ci-dessous."]);
+});
 test("outils stricts", () => {
   for (const t of TOOLS) assert.equal(t.function.parameters.additionalProperties, false);
 });

@@ -164,10 +164,12 @@ export async function completeSupport(messages: ModelMessage[], opts: { tools: b
     model: e.AI_MODEL,
     messages,
     ...modelParams(e.AI_MODEL, 400),
+    max_tokens: 900, // Groq décompte ce plafond de la limite par minute : le garder bas
     temperature: 0.2,
     ...(opts.tools ? { tools: TOOLS, tool_choice: "auto" } : {}),
   });
-  // Un seul nouvel essai : le modèle produit parfois un appel d'outil mal formé (HTTP 400) ou sature (429, 5xx).
+  // Un seul nouvel essai : le modèle produit parfois un appel d'outil mal formé (HTTP 400) ou échoue (5xx).
+  // Limite par minute atteinte (429) : on attend le délai demandé s'il est court, sinon repli par mots-clés.
   for (let attempt = 0; ; attempt++) {
     const res = await fetchWithTimeout(`${e.AI_BASE_URL}/chat/completions`, {
       method: "POST",
@@ -176,7 +178,11 @@ export async function completeSupport(messages: ModelMessage[], opts: { tools: b
       body,
     });
     if (!res.ok) {
-      if (attempt === 0) continue;
+      const wait = res.status === 429 ? Number(res.headers.get("retry-after") ?? 60) : 0.3;
+      if (attempt === 0 && wait <= 10) {
+        await new Promise((r) => setTimeout(r, wait * 1000));
+        continue;
+      }
       throw new Error(`IA support HTTP ${res.status}`);
     }
     const json = (await res.json()) as {
