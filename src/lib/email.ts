@@ -28,6 +28,13 @@ const TEMPLATES = {
       `<p>Vérifie la transaction dans ton application ${escapeHtml(p.method)}, puis valide ou refuse la demande : ` +
       `<a href="${escapeHtml(p.site)}/admin/paiements">${escapeHtml(p.site)}/admin/paiements</a></p>`,
   }),
+  // Aucune donnée du client dans l'email : le détail se lit dans l'espace admin.
+  admin_support_ticket: (p: { number: string; motif: string; urgence: string; site: string }) => ({
+    subject: `${p.urgence === "haute" ? "URGENT : " : ""}ticket de support n° ${p.number} (${p.motif})`,
+    html:
+      `<p>Un client attend ta réponse : ticket n° <strong>${escapeHtml(p.number)}</strong>, motif « ${escapeHtml(p.motif)} », urgence ${escapeHtml(p.urgence)}.</p>` +
+      `<p><a href="${escapeHtml(p.site)}/admin/support">Lire et répondre</a></p>`,
+  }),
   payment_failed: () => ({
     subject: "Paiement refusé",
     html: "<p>Ton dernier paiement n'est pas passé. Mets à jour ta carte depuis ton espace abonnement.</p>",

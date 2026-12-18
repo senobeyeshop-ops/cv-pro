@@ -134,3 +134,9 @@ nav.top a { text-decoration: none; }
 .jj-input{display:flex;gap:6px;padding:8px 10px;border-top:1px solid var(--line)}
 .jj-input input{flex:1;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit}
 .jj-input button{border:0;background:var(--brand);color:#fff;border-radius:8px;padding:0 14px;cursor:pointer}
+.jj-box button:disabled{opacity:.6;cursor:default}
+.jj-card,.jj-ticket{display:flex;flex-direction:column;gap:6px;margin:8px 0 0;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);white-space:normal}
+.jj-ticket label{font-weight:600}
+.jj-ticket textarea,.jj-ticket input{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;background:#fff}
+.jj-ticket button{border:0;border-radius:8px;padding:9px 12px;background:var(--brand);color:#fff;font-weight:600;cursor:pointer}
+.jj-note{margin:0;padding:0 10px 8px;color:var(--muted);font-size:12px}

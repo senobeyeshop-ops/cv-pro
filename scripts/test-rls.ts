@@ -152,6 +152,23 @@ async function main() {
   check("A ne peut pas appeler approve_payment_request", !!(await as("authenticated", a, "select public.approve_payment_request($1, $2)", [reqA.rows[0]?.id, a])).error);
   check("Un non-admin ne peut pas valider", (await db.query(`select public.approve_payment_request($1, $2) as r`, [reqA.rows[0]?.id, b])).rows[0].r === "forbidden");
 
+  // --- Tickets de support
+  const insT = `insert into public.support_tickets (user_id, contact_email, motif, resume) values ($1, $2, 'bug', 'Ma page est blanche')`;
+  await db.query(insT, [a, null]);
+  await db.query(insT, [null, "visiteur@example.org"]);
+  check("A voit son ticket, et lui seul", (await as("authenticated", a, "select id from public.support_tickets")).rows.length === 1);
+  check("B ne voit aucun ticket", (await as("authenticated", b, "select id from public.support_tickets")).rows.length === 0);
+  check("B ne peut pas créer de ticket directement", !!(await as("authenticated", b, insT, [b, null])).error);
+  check("A ne peut pas modifier son ticket", !!(await as("authenticated", a, "update public.support_tickets set status = 'closed'")).error);
+  check("anon n'accède pas aux tickets", !!(await as("anon", null, "select * from public.support_tickets")).error);
+  check("Visiteur sans email refusé par la base", !!(await db.query(insT, [null, null]).catch((e) => e.message as string)).toString().includes("check"));
+  await db.query(`insert into public.ai_usage (user_id, feature, model, cost_microeur) values (null, 'support', 'test', 700)`);
+  check("Dépense du support comptée à part", Number((await db.query(`select public.support_spend_microeur(now() - interval '1 day') as s`)).rows[0].s) === 700);
+  check("Le support n'entame pas le quota de A", Number((await db.query(`select public.ai_spend_microeur($1, now() - interval '1 day') as s`, [a])).rows[0].s) === 1500);
+  check("B ne peut pas lire la dépense du support", !!(await as("authenticated", b, "select public.support_spend_microeur(now())")).error);
+  await db.query(`delete from auth.users where id = $1`, [a]);
+  check("Compte supprimé : ses tickets aussi", (await db.query(`select id from public.support_tickets where user_id is not null`)).rows.length === 0);
+
   // --- Index utilisés pour la liste « Mes offres »
   await db.query("analyze");
   await db.query("set enable_seqscan = off");

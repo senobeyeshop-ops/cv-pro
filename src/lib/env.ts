@@ -44,6 +44,12 @@ const schema = z.object({
   AI_PRICE_OUTPUT_MICROEUR_PER_MTOK: z.coerce.number().default(750_000),
   AI_GLOBAL_MONTHLY_CAP_EUR: z.coerce.number().positive().default(30),
 
+  // Agent de support : plafond mensuel propre, compris dans le plafond global.
+  SUPPORT_MONTHLY_CAP_EUR: z.coerce.number().positive().default(5),
+  // Alerte Telegram par n8n (facultatif) : URL de production du webhook « Jaar support alert » et son secret.
+  SUPPORT_ALERT_URL: z.string().url().startsWith("https://").optional(),
+  SUPPORT_ALERT_SECRET: z.string().min(32).optional(),
+
   ADZUNA_APP_ID: z.string().optional(),
   ADZUNA_APP_KEY: z.string().optional(),
 

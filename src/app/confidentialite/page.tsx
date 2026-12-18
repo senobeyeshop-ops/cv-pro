@@ -140,9 +140,19 @@ export default function ConfidentialitePage() {
                 <tr>
                   <td>Paiements</td>
                   <td>
-                    Référence, montant, moyen de paiement (Wave, Orange Money,
-                    carte…) et date. Le paiement se fait chez PayTech : nous ne
-                    recevons ni numéro de carte, ni code, ni numéro de compte.
+                    Référence, montant, moyen de paiement (Wave ou Orange
+                    Money), date et, si vous déclarez un paiement, le numéro de
+                    téléphone utilisé pour payer. Le paiement se fait chez Wave
+                    ou Orange Money : nous ne recevons jamais votre code secret.
+                  </td>
+                </tr>
+                <tr>
+                  <td>Support</td>
+                  <td>
+                    Les messages que vous écrivez à l&apos;assistant, traités
+                    pour vous répondre sans être enregistrés par nous. Si vous
+                    envoyez une demande à notre équipe : son texte, son motif
+                    et, sans compte, votre adresse email.
                   </td>
                 </tr>
                 <tr>
@@ -202,6 +212,10 @@ export default function ConfidentialitePage() {
                   <td>L&apos;exécution du contrat</td>
                 </tr>
                 <tr>
+                  <td>Répondre à vos questions et traiter vos demandes</td>
+                  <td>L&apos;exécution du contrat ou notre intérêt légitime</td>
+                </tr>
+                <tr>
                   <td>Encaisser vos paiements et tenir notre comptabilité</td>
                   <td>
                     L&apos;exécution du contrat et nos obligations légales
@@ -241,6 +255,16 @@ export default function ConfidentialitePage() {
             votre email, ni votre mot de passe, ni vos paiements.
           </p>
           <p>
+            L&apos;assistant du site utilise aussi Groq pour comprendre vos
+            questions. Avant l&apos;envoi, les adresses email, numéros de
+            téléphone, références et codes reconnus dans vos messages sont
+            masqués automatiquement. Ce filtre ne peut pas tout détecter :
+            n&apos;écrivez jamais de mot de passe ni de code secret. Les
+            informations de votre compte affichées dans la conversation ne sont
+            pas transmises à l&apos;IA. Une personne traite toute demande que
+            vous envoyez à notre équipe.
+          </p>
+          <p>
             Le score de correspondance entre votre profil et une offre est
             calculé automatiquement. Il sert seulement à classer les offres pour
             vous : il n&apos;est transmis à aucun employeur et ne décide de rien
@@ -263,14 +287,16 @@ export default function ConfidentialitePage() {
             <li>
               Nos prestataires techniques, qui agissent sur nos instructions :
               Supabase (base de données, comptes et stockage des CV), Netlify
-              (hébergement du site), Groq (intelligence artificielle), PayTech
-              (paiements) et Resend (envoi des emails).
+              (hébergement du site), Groq (intelligence artificielle), Wave et
+              Orange Money (paiements), n8n (transmission technique des
+              demandes de paiement et des alertes) et Resend (envoi des emails).
             </li>
             <li>Les administrations, lorsque la loi l&apos;exige.</li>
           </ul>
           <p>
             Les offres d&apos;emploi affichées proviennent de sites publics
-            (senjob.com, concoursn.com, malibaara.com, educarriere.ci, Adzuna).
+            (emploidakar.com, senjob.com, concoursn.com, emploisenegal.com,
+            goafricaonline.com, malibaara.com, educarriere.ci, Adzuna).
             Nous ne leur envoyons aucune donnée vous concernant : vous postulez
             vous-même sur leur site.
           </p>
@@ -282,9 +308,10 @@ export default function ConfidentialitePage() {
             Nos prestataires techniques hébergent les données sur des serveurs
             situés hors du Sénégal, notamment en Europe et aux États-Unis. Ces
             transferts sont encadrés par les engagements de sécurité et de
-            confidentialité de chaque prestataire, et par les formalités prévues
-            auprès de la Commission de protection des Données personnelles (CDP)
-            par la loi n° 2008-12 ({LEGAL.cdpReceipt}).
+            confidentialité de chaque prestataire. Ils relèvent de la loi n°
+            2008-12, dont la Commission de protection des Données personnelles
+            (CDP) contrôle l&apos;application
+            {LEGAL.cdpReceipt ? ` (récépissé n° ${LEGAL.cdpReceipt})` : ""}.
           </p>
         </section>
 
@@ -318,6 +345,13 @@ export default function ConfidentialitePage() {
                   <td>
                     10 ans (obligation comptable OHADA). Après la suppression de
                     votre compte, ils ne sont plus rattachés à votre personne.
+                  </td>
+                </tr>
+                <tr>
+                  <td>Demandes envoyées à notre équipe</td>
+                  <td>
+                    {LEGAL.ticketMonths} mois, ou jusqu&apos;à la suppression de
+                    votre compte.
                   </td>
                 </tr>
                 <tr>

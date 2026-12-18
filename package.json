@@ -9,6 +9,8 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test:rls": "tsx scripts/test-rls.ts",
+    "test:support": "tsx --test scripts/test-support.ts",
+    "test:support:live": "tsx --conditions=react-server scripts/test-support-live.ts",
     "scan:secrets": "node scripts/scan-secrets.mjs",
     "check:packages": "node scripts/check-packages.mjs",
     "audit:deps": "npm audit --audit-level=high",
