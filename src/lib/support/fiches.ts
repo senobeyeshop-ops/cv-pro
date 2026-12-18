@@ -17,6 +17,7 @@ export function fiche(sujet: Sujet): string {
         ...PRO_INTERVALS.map((k) => `${PRO_OFFERS[k].name} : ${fcfa(PRO_OFFERS[k].priceXof)}.`),
         `Pro comprend tout le plan Gratuit, jusqu'à ${PLANS.pro.applicationsPerMonth} candidatures par mois et les 8 modèles de CV.`,
         "Paiement unique, sans renouvellement automatique. Payer pendant un abonnement prolonge sa date de fin.",
+        `En wolof : Free : 0 FCFA, ${PLANS.free.applicationsPerMonth} candidature ci weer wi. Pro : ${fcfa(PRO_OFFERS.month.priceXof)}/weer, ${fcfa(PRO_OFFERS.quarter.priceXof)}/3 weer, ${fcfa(PRO_OFFERS.semester.priceXof)}/6 weer, ${fcfa(PRO_OFFERS.year.priceXof)}/at. Fey ak Wave walla Orange Money.`,
         "Page utile : abonnement.",
       ].join("\n");
     case "paiement":

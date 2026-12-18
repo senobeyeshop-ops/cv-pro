@@ -61,6 +61,10 @@ test("le masquage laisse les phrases normales intactes", () => {
   for (const s of ["C'est combien, 2 000 FCFA les 3 mois ?", "J'ai payé 10 000 FCFA le 17 décembre 2026", "Je suis comptable SYSCOHADA à Dakar", "Ñaata la ?"]) assert.equal(maskForModel(s), s);
   assert.equal(maskSecrets("Référence MP241217.1530.A12345"), "Référence MP241217.1530.A12345");
 });
+test("Markdown retiré des réponses", async () => {
+  const { d } = deps([{ content: "## Prix  \nAppuie sur **Envoyer**." }]);
+  assert.equal((await runAgent(ask("x"), d)).text, "Prix\nAppuie sur Envoyer.");
+});
 test("outils stricts", () => {
   for (const t of TOOLS) assert.equal(t.function.parameters.additionalProperties, false);
 });

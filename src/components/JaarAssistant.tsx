@@ -80,7 +80,7 @@ function texts(lang: Lang, p: AssistantPrices) {
       typing: "L'assistant écrit…",
       tooMany: "Tu as envoyé beaucoup de messages. Réessaie un peu plus tard.",
       ticket: {
-        title: "Message pour Mbaye",
+        title: "Message pour Mbaye (pas encore envoyé)",
         email: "Ton email, pour la réponse",
         send: "Envoyer",
         sending: "Envoi…",
@@ -111,7 +111,7 @@ function texts(lang: Lang, p: AssistantPrices) {
       typing: "Mu ngi bind…",
       tooMany: "Yónnee nga message yu bare. Jéemaatal ci kanam.",
       ticket: {
-        title: "Message ngir Mbaye",
+        title: "Message ngir Mbaye (yónneeguñu ko)",
         email: "Sa email, ngir tontu bi",
         send: "Yónnee",
         sending: "Mu ngi dem…",
@@ -141,7 +141,7 @@ function texts(lang: Lang, p: AssistantPrices) {
       typing: "The assistant is typing…",
       tooMany: "You have sent a lot of messages. Try again a little later.",
       ticket: {
-        title: "Message for Mbaye",
+        title: "Message for Mbaye (not sent yet)",
         email: "Your email, for the reply",
         send: "Send",
         sending: "Sending…",
