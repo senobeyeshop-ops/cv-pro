@@ -319,6 +319,22 @@ const handlers: Record<JobKind, (p: Record<string, string>) => Promise<void>> =
         });
         return;
       }
+      // Alerte admin : nouveau ticket de support (le payload ne contient que l'id).
+      if (template === "admin_support_ticket") {
+        const { data: t } = await supabaseAdmin()
+          .from("support_tickets")
+          .select("number,motif,urgence,status")
+          .eq("id", extra.ticketId)
+          .maybeSingle<{ number: number; motif: string; urgence: string; status: string }>();
+        if (!t || t.status !== "open") return;
+        await sendEmail(env().ADMIN_NOTIFY_EMAIL, "admin_support_ticket", {
+          number: String(t.number),
+          motif: t.motif,
+          urgence: t.urgence,
+          site: env().NEXT_PUBLIC_SITE_URL,
+        });
+        return;
+      }
       const { data, error } =
         await supabaseAdmin().auth.admin.getUserById(userId);
       if (error || !data.user?.email) return;
@@ -345,6 +361,11 @@ const handlers: Record<JobKind, (p: Record<string, string>) => Promise<void>> =
           .from("ai_usage")
           .delete()
           .lt("created_at", new Date(Date.now() - 396 * 864e5).toISOString()),
+        // Tickets de support : 12 mois (annoncé dans la politique de confidentialité)
+        db
+          .from("support_tickets")
+          .delete()
+          .lt("created_at", new Date(Date.now() - LEGAL.ticketMonths * 30.5 * 864e5).toISOString()),
       ]);
       // Tolérant tant que la migration « protection des données » n'est pas appliquée
       await enqueue(

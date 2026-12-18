@@ -4,6 +4,7 @@ import { supabaseAdmin } from "@/lib/supabase/server";
 import { HttpError, fetchWithTimeout } from "@/lib/http";
 import { PLANS, planOf, startOfMonthUtc } from "@/lib/plans";
 import { log } from "@/lib/log";
+import { TOOLS, type AgentDeps, type ModelMessage } from "@/lib/support/agent";
 
 type Msg = { role: "system" | "user"; content: string };
 
@@ -136,6 +137,58 @@ export async function streamCompletion(opts: {
       reader.cancel().catch(() => {});
     },
   });
+}
+
+/** Agent de support : plafond mensuel propre (SUPPORT_MONTHLY_CAP_EUR), puis plafond global. */
+export async function assertSupportBudget() {
+  const db = supabaseAdmin();
+  const since = startOfMonthUtc();
+  const [support, all] = await Promise.all([
+    db.rpc("support_spend_microeur", { p_since: since }),
+    db.rpc("ai_spend_microeur", { p_user: null, p_since: since }),
+  ]);
+  if (support.error || all.error) throw support.error ?? all.error;
+  if (
+    Number(support.data ?? 0) >= env().SUPPORT_MONTHLY_CAP_EUR * 1_000_000 ||
+    Number(all.data ?? 0) >= env().AI_GLOBAL_MONTHLY_CAP_EUR * 1_000_000
+  ) {
+    log.warn("support.cap_reached");
+    throw new HttpError(503, "L'assistant est en pause.");
+  }
+}
+
+/** Un tour de l'agent de support, avec ou sans outils. Dépense enregistrée sans identifiant client. */
+export async function completeSupport(messages: ModelMessage[], opts: { tools: boolean }) {
+  const e = env();
+  const body = JSON.stringify({
+    model: e.AI_MODEL,
+    messages,
+    ...modelParams(e.AI_MODEL, 400),
+    temperature: 0.2,
+    ...(opts.tools ? { tools: TOOLS, tool_choice: "auto" } : {}),
+  });
+  // Un seul nouvel essai : le modèle produit parfois un appel d'outil mal formé (HTTP 400) ou sature (429, 5xx).
+  for (let attempt = 0; ; attempt++) {
+    const res = await fetchWithTimeout(`${e.AI_BASE_URL}/chat/completions`, {
+      method: "POST",
+      timeoutMs: 12_000,
+      headers: { Authorization: `Bearer ${requireEnv("AI_API_KEY")}`, "Content-Type": "application/json" },
+      body,
+    });
+    if (!res.ok) {
+      if (attempt === 0) continue;
+      throw new Error(`IA support HTTP ${res.status}`);
+    }
+    const json = (await res.json()) as {
+      choices?: { message?: Awaited<ReturnType<AgentDeps["complete"]>> }[];
+      usage?: { prompt_tokens?: number; completion_tokens?: number };
+    };
+    await recordUsage(null, "support", {
+      input: json.usage?.prompt_tokens ?? Math.ceil(body.length / 4),
+      output: json.usage?.completion_tokens ?? 400,
+    });
+    return json.choices?.[0]?.message ?? { content: null };
+  }
 }
 
 /** Appel court non streamé (jobs en arrière-plan : résumé du CV). */

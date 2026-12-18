@@ -15,6 +15,9 @@ export const LIMITS = {
   checkout: { limit: 20, windowSec: 60 * 60 },
   // Déclarations « J'ai payé » (paiement manuel Wave / Orange Money).
   paymentRequest: { limit: 6, windowSec: 60 * 60 },
+  // Agent de support : messages, puis tickets envoyés à un humain.
+  support: { limit: 20, windowSec: 60 * 60 },
+  supportTicket: { limit: 5, windowSec: 60 * 60 },
   api: { limit: 120, windowSec: 60 },
 } as const;
 

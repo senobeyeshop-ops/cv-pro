@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { SEARCH_COUNTRY_CODES } from "@/lib/countries";
+import { MOTIFS } from "@/lib/support/types";
 
 /** Règle sécurité 9 : chaque saisie est revalidée côté serveur, même si le formulaire l'a déjà fait. */
 export const email = z.string().trim().toLowerCase().email().max(254);
@@ -61,6 +62,25 @@ export const paymentRequestSchema = z.object({
         .max(64, "Référence trop longue.")
         .regex(/^[A-Za-z0-9._/-]+$/, "Référence invalide : lettres, chiffres et . _ / - uniquement."),
     ),
+});
+/** Agent de support : 12 derniers messages au plus. Le dernier vient toujours du client. */
+export const supportChatSchema = z.object({
+  messages: z
+    .array(
+      z.discriminatedUnion("role", [
+        z.object({ role: z.literal("user"), content: z.string().trim().min(1).max(500) }),
+        z.object({ role: z.literal("assistant"), content: z.string().trim().min(1).max(1500) }),
+      ]),
+    )
+    .min(1)
+    .max(12)
+    .refine((m) => m.at(-1)?.role === "user"),
+});
+export const supportTicketSchema = z.object({
+  motif: z.enum(MOTIFS),
+  urgence: z.enum(["normale", "haute"]),
+  resume: z.string().trim().min(5, "Décris ton problème en quelques mots.").max(500, "500 caractères au maximum."),
+  email: email.optional(),
 });
 export const adminDecisionSchema = z.object({ id: z.string().uuid() });
 export const adminRejectSchema = z.object({

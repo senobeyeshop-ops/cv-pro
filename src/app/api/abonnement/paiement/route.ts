@@ -20,7 +20,8 @@ export const runtime = "nodejs";
 export async function POST(req: Request) {
   try {
     const user = await requireUser();
-    if (paymentProvider() !== "manual") throw new HttpError(409, "Ce mode de paiement n'est plus disponible. Recharge la page.");
+    // En mode « wave », Orange Money reste déclaré à la main : seul PayTech rend cette route inutile.
+    if (paymentProvider() === "paytech") throw new HttpError(409, "Ce mode de paiement n'est plus disponible. Recharge la page.");
     await enforceRateLimit("paymentRequest", user.id);
 
     const parsed = paymentRequestSchema.safeParse(await req.json().catch(() => null));

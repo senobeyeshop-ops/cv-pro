@@ -1,16 +1,17 @@
 /**
  * Informations légales affichées dans la politique de confidentialité et la page « Mes données ».
- * Les valeurs entre crochets sont à compléter (immatriculation, récépissé CDP, email de contact).
+ * cdpReceipt : mettre le numéro de récépissé dès que la CDP l'a délivré ; tant qu'il vaut null, la page n'en affirme aucun.
  */
 export const LEGAL = {
   service: "Jaar Jaarou Pro",
   operator: "O.B.E.Y.E, entreprise individuelle de Mbaye Gueye",
-  registration: "[SN-DKR-2010-A-5369 et 004200797 2Y1]",
+  registration: "RCCM SN-DKR-2010-A-5369, NINEA 004200797 2Y1",
   address: "YF 282 Yoff Layène, Dakar, Sénégal",
-  email: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "[contact@liggeey.org]",
-  cdpReceipt: "[n° de récépissé CDP]",
-  version: "2026-12",
-  effective: "5 décembre 2026",
+  email: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "contact@liggeey.org",
+  cdpReceipt: null as string | null,
+  version: "2026-12-18",
+  effective: "18 décembre 2026",
   inactivityYears: 2,
   noticeDays: 30,
+  ticketMonths: 12,
 } as const;

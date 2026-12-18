@@ -1,0 +1,69 @@
+{
+  "name": "Jaar support alert (Telegram)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "jaar-support-alert",
+        "authentication": "headerAuth",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "b1b2c3d4-0001-4000-8000-000000000001",
+      "name": "Nouveau ticket",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "jaar-support-alert",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Jaar Support Secret"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "REMPLACER_PAR_TON_CHAT_ID",
+        "text": "={{ $json.body.urgence === 'haute' ? '🔴 URGENT' : '🟢' }} Ticket n° {{ $json.body.number }}\nMotif : {{ $json.body.motif }}\n{{ $json.body.url }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "b1b2c3d4-0002-4000-8000-000000000002",
+      "name": "Prévenir Mbaye",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        260,
+        0
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Liggeey"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Nouveau ticket": {
+      "main": [
+        [
+          {
+            "node": "Prévenir Mbaye",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

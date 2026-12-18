@@ -13,12 +13,13 @@ export default async function AdminPage() {
 
   const db = supabaseAdmin();
   // Perf 16 : requêtes indépendantes lancées en parallèle
-  const [users, spend, dead, vitals, payReqs] = await Promise.all([
+  const [users, spend, dead, vitals, payReqs, tickets] = await Promise.all([
     db.from("profiles").select("id", { count: "exact", head: true }),
     db.rpc("ai_spend_microeur", { p_user: null, p_since: startOfMonthUtc() }),
     db.from("jobs").select("id,kind,attempts,last_error,created_at").eq("status", "dead").order("created_at", { ascending: false }).limit(20),
     db.rpc("web_vitals_p75", { p_days: 28 }),
     db.from("payment_requests").select("id", { count: "exact", head: true }).eq("status", "pending"),
+    db.from("support_tickets").select("id", { count: "exact", head: true }).eq("status", "open"),
   ]);
 
   return (
@@ -31,6 +32,9 @@ export default async function AdminPage() {
         </Link>
         <Link href="/admin/paiements" className="card" style={{ textDecoration: "none" }}>
           Paiements à vérifier : <strong>{payReqs.count ?? 0}</strong> →
+        </Link>
+        <Link href="/admin/support" className="card" style={{ textDecoration: "none" }}>
+          Tickets de support : <strong>{tickets.count ?? 0}</strong> →
         </Link>
         <div className="card">Dépense IA du mois : <strong>{(Number(spend.data ?? 0) / 1_000_000).toFixed(2)} €</strong></div>
       </div>
