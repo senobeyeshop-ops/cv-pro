@@ -53,18 +53,26 @@ export default async function CandidaturePage({
       <p className="muted" style={{ margin: 0 }}>
         {[data.offer?.company, data.offer?.location]
           .filter(Boolean)
-          .join(" · ")}{" "}
-        ·{" "}
-        {data.offer?.url && (
+          .join(" · ")}
+      </p>
+      {data.offer?.url && (
+        <div>
           <a
+            className="btn btn-offer"
             href={data.offer.url}
             target="_blank"
             rel="noopener noreferrer nofollow"
           >
-            Voir l&apos;annonce
+            <span>
+              Voir l&apos;annonce et postuler <span aria-hidden="true">↗</span>
+            </span>
+            <small>
+              Génère et télécharge d&apos;abord ton CV adapté et ta lettre de
+              motivation
+            </small>
           </a>
-        )}
-      </p>
+        </div>
+      )}
       {achat === "ok" && (
         <p className="success" style={{ margin: 0 }}>
           Paiement reçu. Ton modèle se débloque dans quelques secondes :
