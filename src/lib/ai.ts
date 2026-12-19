@@ -3,6 +3,7 @@ import { env, requireEnv } from "@/lib/env";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { HttpError } from "@/lib/http";
 import { callWithFailover, type AiProvider, type FailoverOptions } from "@/lib/ai-failover";
+import { sseToText } from "@/lib/ai-stream";
 import { PLANS, planOf, startOfMonthUtc } from "@/lib/plans";
 import { log } from "@/lib/log";
 import { TOOLS, type AgentDeps, type ModelMessage } from "@/lib/support/agent";
@@ -127,52 +128,14 @@ export async function streamCompletion(opts: {
   });
   if (!res.body) throw new HttpError(502, "Le service de génération ne répond pas. Réessaie.");
 
-  const encoder = new TextEncoder();
-  const decoder = new TextDecoder();
-  const reader = res.body.getReader();
-  let full = "";
-  let usage: Usage | null = null;
-  let buffer = "";
   const inputChars = opts.messages.reduce((n, m) => n + m.content.length, 0);
-
-  return new ReadableStream<Uint8Array>({
-    async pull(controller) {
-      const { done, value } = await reader.read();
-      if (done) {
-        const u = usage ?? { input: Math.ceil(inputChars / 4), output: Math.ceil(full.length / 4) };
-        try {
-          await Promise.all([recordUsage(opts.userId, opts.feature, provider, u), opts.onDone(full)]);
-        } catch (err) {
-          log.error("ai.persist", err);
-        }
-        controller.close();
-        return;
-      }
-      buffer += decoder.decode(value, { stream: true });
-      const lines = buffer.split("\n");
-      buffer = lines.pop() ?? "";
-      for (const line of lines) {
-        const t = line.trim();
-        if (!t.startsWith("data:")) continue;
-        const payload = t.slice(5).trim();
-        if (payload === "[DONE]") continue;
-        try {
-          const chunk = JSON.parse(payload);
-          const delta: string | undefined = chunk.choices?.[0]?.delta?.content;
-          if (delta) {
-            full += delta;
-            controller.enqueue(encoder.encode(delta));
-          }
-          const u = chunk.usage ?? chunk.x_groq?.usage;
-          if (u) usage = { input: u.prompt_tokens ?? 0, output: u.completion_tokens ?? 0 };
-        } catch {
-          /* fragment incomplet : ignoré */
-        }
-      }
-    },
-    cancel() {
-      reader.cancel().catch(() => {});
-    },
+  return sseToText(res.body, async (full, usage) => {
+    const u = usage ?? { input: Math.ceil(inputChars / 4), output: Math.ceil(full.length / 4) };
+    try {
+      await Promise.all([recordUsage(opts.userId, opts.feature, provider, u), opts.onDone(full)]);
+    } catch (err) {
+      log.error("ai.persist", err);
+    }
   });
 }
 
