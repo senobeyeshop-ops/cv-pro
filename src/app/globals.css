@@ -21,9 +21,9 @@ button, input, select, textarea { font: inherit; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
 .btn { display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 10px; padding: 10px 16px; background: var(--brand); color: #fff; cursor: pointer; text-decoration: none; }
 .btn.secondary { background: transparent; color: var(--fg); border: 1px solid var(--line); }
-.btn.btn-offer { flex-direction: column; align-items: flex-start; gap: 2px; background: #ff7900; color: #111; font-weight: 600; box-shadow: 0 4px 14px rgba(255,121,0,.35); }
+.btn.btn-offer { flex-direction: column; align-items: flex-start; gap: 2px; background: #ff7900; color: #fff; font-weight: 600; box-shadow: 0 4px 14px rgba(255,121,0,.35); }
 .btn-offer small { font-size: 13px; font-weight: 400; }
-.btn.btn-offer:hover { background: #ff9233; }
+.btn.btn-offer:hover { background: #e86e00; }
 .btn:disabled { opacity: .6; cursor: default; }
 .input { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: #fff; }
 .stack { display: grid; gap: 12px; }
