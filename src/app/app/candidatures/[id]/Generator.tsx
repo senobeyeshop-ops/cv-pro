@@ -1,7 +1,10 @@
 "use client";
 import { useRef, useState } from "react";
 import type { StoredCv, TemplateId } from "@/lib/cv-model";
+import { toPlainText } from "@/lib/ai-text";
+import { AiText } from "./AiText";
 import { CvStudio } from "./cv/CvStudio";
+import { LetterActions } from "./LetterActions";
 
 type Kind = "cv" | "lettre" | "entretien";
 const TABS: [Kind, string][] = [
@@ -13,12 +16,14 @@ const TABS: [Kind, string][] = [
 /** Perf 13 : le texte s'affiche au fur et à mesure (streaming), sans attendre la fin de la génération. */
 export function Generator({
   applicationId,
+  offerTitle,
   initial,
   initialCv,
   isPro,
   owned,
 }: {
   applicationId: string;
+  offerTitle: string;
   initial: Record<Kind, string>;
   initialCv: StoredCv | null;
   isPro: boolean;
@@ -128,7 +133,7 @@ export function Generator({
           {texts[tab] && !busy && !(tab === "cv" && cv) && (
             <button
               className="btn secondary"
-              onClick={() => navigator.clipboard.writeText(texts[tab])}
+              onClick={() => navigator.clipboard.writeText(toPlainText(texts[tab]))}
             >
               Copier
             </button>
@@ -155,8 +160,17 @@ export function Generator({
                 un modèle de mise en page et l&apos;exporter en PDF ou Word.
               </p>
             )}
-            <div className="prose" aria-live="polite">
-              {texts[tab] || (
+            {tab === "lettre" && texts.lettre && !busy && (
+              <LetterActions text={texts.lettre} offerTitle={offerTitle} />
+            )}
+            <div
+              id={tab === "lettre" ? "cv-print" : undefined}
+              className={`prose ai-text ${tab === "lettre" ? "letter" : ""}`}
+              aria-live="polite"
+            >
+              {texts[tab] ? (
+                <AiText source={texts[tab]} bold={tab !== "lettre"} />
+              ) : (
                 <span className="muted">
                   Rien de généré pour l&apos;instant.
                 </span>

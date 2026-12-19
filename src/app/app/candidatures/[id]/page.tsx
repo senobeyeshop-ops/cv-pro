@@ -86,6 +86,7 @@ export default async function CandidaturePage({
       )}
       <Generator
         applicationId={data.id}
+        offerTitle={data.offer?.title ?? ""}
         initial={{
           cv: storedCv ? "" : (data.adapted_cv ?? ""),
           lettre: data.cover_letter ?? "",

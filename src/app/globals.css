@@ -38,6 +38,12 @@ nav.top a { text-decoration: none; }
 .badge.bonne { background: #e6f7f1; color: var(--brand); }
 .badge.moyenne { background: #fff4d6; color: var(--warn); }
 .prose { white-space: pre-wrap; }
+.ai-text > p, .ai-text > h3 { margin: 0 0 14px; }
+.ai-text > h3 { font-size: 18px; margin-top: 20px; }
+.ai-text > .ai-li { position: relative; padding-left: 20px; margin-bottom: 8px; }
+.ai-text > .ai-li::before { content: "•"; position: absolute; left: 4px; }
+.ai-table { border-collapse: collapse; margin-bottom: 14px; }
+.ai-table td { border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; }
 
 /* Perf 1 : squelettes de chargement (pas de spinner) */
 .skeleton { position: relative; overflow: hidden; background: #e9e7e1; border-radius: 8px; }
@@ -75,6 +81,7 @@ nav.top a { text-decoration: none; }
   body.printing-cv #cv-print, body.printing-cv #cv-print * { visibility: visible; }
   body.printing-cv .cv-preview-box, body.printing-cv .cv-preview-clip { position: static !important; height: auto !important; width: auto !important; margin: 0 !important; overflow: visible !important; padding: 0 !important; background: none !important; }
   body.printing-cv #cv-print { position: absolute; left: 0; top: 0; transform: none !important; box-shadow: none !important; }
+  body.printing-cv #cv-print.letter { width: 210mm; box-sizing: border-box; padding: 22mm; color: #111; font-size: 11pt; line-height: 1.45; }
 }
 
 /* Page Abonnement : formules côte à côte */
